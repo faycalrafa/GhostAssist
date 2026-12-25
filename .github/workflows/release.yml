@@ -46,6 +46,29 @@ jobs:
           APP_VERSION_NAME: ${{ env.APP_VERSION }}
         run: ./gradlew assembleRelease -PappVersionName=${{ env.APP_VERSION }} --no-daemon
 
+      - name: Verify APK Signing Key
+        run: |
+          set -euo pipefail
+          KEYSTORE="android-app/app/keystore/release.keystore"
+          APK="android-app/app/build/outputs/apk/release/app-release.apk"
+          EXPECTED=$(keytool -list -v -keystore "$KEYSTORE" -storepass novelarrow -alias novelarrow \
+            | awk '/SHA256:/ {gsub(/:/, "", $2); print tolower($2); exit}')
+          APKSIGNER=$(find "${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}/build-tools" -name apksigner 2>/dev/null | sort -V | tail -n1 || true)
+          if [ -n "$APKSIGNER" ] && [ -x "$APKSIGNER" ]; then
+            ACTUAL=$("$APKSIGNER" verify --print-certs "$APK" \
+              | awk '/Signer #1 certificate SHA-256 digest:/ {gsub(/:/, "", $NF); print tolower($NF); exit}')
+          else
+            ACTUAL=$(keytool -printcert -jarfile "$APK" \
+              | awk '/SHA256:/ {gsub(/:/, "", $2); print tolower($2); exit}')
+          fi
+          echo "Expected keystore SHA-256: $EXPECTED"
+          echo "Actual APK SHA-256:        $ACTUAL"
+          if [ -z "$EXPECTED" ] || [ -z "$ACTUAL" ] || [ "$EXPECTED" != "$ACTUAL" ]; then
+            echo "::error::APK signing certificate does not match android-app/app/keystore/release.keystore!"
+            exit 1
+          fi
+          echo "Verified: APK is signed with the canonical release.keystore."
+
       - name: Prepare APK Assets
         run: |
           mkdir -p build-artifacts
@@ -86,12 +109,38 @@ jobs:
           name: GhostAssist-Release-APK
           path: build-artifacts/*.apk
 
+      - name: Clear Legacy TextMorph Release Collision
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          TAG="${{ env.RELEASE_TAG }}"
+          REPO="${{ github.repository }}"
+          if RELEASE_JSON=$(gh api "repos/$REPO/releases/tags/$TAG" 2>/dev/null); then
+            IS_LEGACY=$(echo "$RELEASE_JSON" | jq -r '
+              if ((.name // "") | startswith("TextMorph"))
+                 or any(.assets[]?; (.name // "") | startswith("TextMorph-"))
+                 or ((.published_at // "") < "2026-12-25")
+              then "true" else "false" end
+            ')
+            if [ "$IS_LEGACY" = "true" ]; then
+              echo "Detected legacy release collision for $TAG; deleting release and tag before republishing."
+              gh release delete "$TAG" --repo "$REPO" --yes --cleanup-tag || true
+              gh api -X DELETE "repos/$REPO/git/refs/tags/$TAG" 2>/dev/null || true
+            else
+              echo "Existing release $TAG is already a current GhostAssist release."
+            fi
+          else
+            echo "No existing release found for $TAG."
+          fi
+
       - name: Create GitHub Release and Upload APK
         uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ env.RELEASE_TAG }}
           name: GhostAssist ${{ env.RELEASE_TAG }} (Stable)
           prerelease: false
+          make_latest: true
           files: |
             build-artifacts/GhostAssist-${{ env.RELEASE_TAG }}.apk
             build-artifacts/update-latest.apk
