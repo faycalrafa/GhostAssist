@@ -16,6 +16,7 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -72,6 +73,13 @@ class DomainModelsUnitTest {
         assertEquals(EngineType.LITERT_LM, defaults.selectedEngine)
         assertEquals(8080, defaults.localServerPort)
         assertTrue(defaults.apiPresets.isNotEmpty())
+        assertFalse(defaults.hasCompletedOnboarding)
+        assertNull(defaults.ttsEnginePackage)
+        assertEquals(1.0f, defaults.ttsSpeechRate, 0.001f)
+        assertTrue(defaults.ghostPet.overlayEnabled)
+        assertTrue(defaults.ghostPet.soundEffectsEnabled)
+        assertNull(defaults.ghostPet.typingPosXFraction)
+        assertNull(defaults.ghostPet.typingPosYFraction)
 
         val encoded = json.encodeToString(defaults)
         val decoded = json.decodeFromString<AppSettings>(encoded)

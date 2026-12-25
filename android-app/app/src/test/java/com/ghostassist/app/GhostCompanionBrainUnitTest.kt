@@ -222,18 +222,97 @@ class GhostCompanionBrainUnitTest {
         ltr.setKeyboardState(visible = true, keyboardTopY = 500f)
         assertEquals(GhostMood.PEEK_KEYBOARD, ltr.mood)
         advance(ltr, 2.5f)
+        val expectedY = minOf(800f * 0.36f, 500f - 26f - GhostCompanionBrain.DEFAULT_TYPING_ABOVE_KBD_PX)
         assertEquals(400f - 14f, ltr.x, 8f)
-        assertEquals(500f - 26f - 16f, ltr.y, 8f)
+        assertEquals(expectedY, ltr.y, 8f)
 
         val rtl = GhostCompanionBrain(viewportWidth = 400f, viewportHeight = 800f, isRtl = true)
         rtl.updateSettings(ghostHalfHeight = 26f, peekOffsetPx = 14f)
         rtl.setKeyboardState(visible = true, keyboardTopY = 500f)
         advance(rtl, 2.5f)
         assertEquals(14f, rtl.x, 8f)
-        assertEquals(500f - 26f - 16f, rtl.y, 8f)
+        assertEquals(expectedY, rtl.y, 8f)
 
         ltr.setKeyboardState(visible = false, keyboardTopY = 800f)
         assertEquals(GhostMood.CALM, ltr.mood)
+    }
+
+    @Test
+    fun keyboardDocking_remembersDraggedPosition() {
+        val brain = GhostCompanionBrain(viewportWidth = 400f, viewportHeight = 800f, isRtl = false, random = { 0.5f })
+        brain.updateSettings(freeRoaming = false, ghostHalfHeight = 26f, peekOffsetPx = 14f)
+        // Establish normal resting anchor at (120, 640)
+        brain.onDragStart(120f, 640f)
+        brain.onDragEnd(120f, 640f)
+        brain.drainEvents()
+
+        // Open keyboard and drag to (200, 260)
+        brain.setKeyboardState(visible = true, keyboardTopY = 500f)
+        brain.onDragStart(200f, 260f)
+        brain.onDragMove(200f, 260f)
+        brain.onDragEnd(200f, 260f)
+        val saved = brain.drainEvents().filterIsInstance<GhostBrainEvent.TypingPositionSaved>()
+        assertEquals(1, saved.size)
+        assertEquals(200f / 400f, saved[0].xFraction, 0.001f)
+        assertEquals(260f / 800f, saved[0].yFraction, 0.001f)
+
+        // Closing keyboard must return to untouched normal resting anchor (120, 640)
+        brain.setKeyboardState(visible = false, keyboardTopY = 800f)
+        advance(brain, 2.5f)
+        assertEquals(120f, brain.x, 10f)
+        assertEquals(640f, brain.y, 10f)
+
+        // Re-opening keyboard with a taller IME clamps remembered spot above keyboardTopY
+        brain.setKeyboardState(visible = true, keyboardTopY = 240f)
+        advance(brain, 2.5f)
+        assertEquals(200f, brain.x, 10f)
+        val clampedMaxY = 240f - 26f - GhostCompanionBrain.KEYBOARD_GAP_PX
+        assertEquals(clampedMaxY, brain.y, 10f)
+    }
+
+    @Test
+    fun typingActivity_transitionsAndDecaysToPeekKeyboard() {
+        val brain = GhostCompanionBrain(viewportWidth = 400f, viewportHeight = 800f, isRtl = false, random = { 0.5f })
+        brain.setKeyboardState(visible = true, keyboardTopY = 500f)
+        assertEquals(GhostMood.PEEK_KEYBOARD, brain.mood)
+
+        brain.notifyUserTyped()
+        assertEquals(GhostMood.TYPING, brain.mood)
+
+        // Still typing before decay window expires
+        advance(brain, 0.8f)
+        assertEquals(GhostMood.TYPING, brain.mood)
+
+        // Decays back to PEEK_KEYBOARD after TYPING_DECAY_SEC
+        advance(brain, 0.8f)
+        assertEquals(GhostMood.PEEK_KEYBOARD, brain.mood)
+
+        // Subsequent typing while keyboard hidden does not override CALM
+        brain.setKeyboardState(visible = false, keyboardTopY = 800f)
+        assertEquals(GhostMood.CALM, brain.mood)
+        brain.notifyUserTyped()
+        assertEquals(GhostMood.CALM, brain.mood)
+    }
+
+    @Test
+    fun inCall_setsAndClearsOnCallMood() {
+        val brain = GhostCompanionBrain(viewportWidth = 400f, viewportHeight = 800f, isRtl = false, random = { 0.5f })
+        brain.setInCall(true)
+        assertEquals(GhostMood.ON_CALL, brain.mood)
+
+        // Should not fall asleep while on a call
+        advance(brain, 55f)
+        assertEquals(GhostMood.ON_CALL, brain.mood)
+        assertFalse(brain.asleep)
+
+        // Keyboard peek takes precedence while visible, then returns to ON_CALL when dismissed
+        brain.setKeyboardState(visible = true, keyboardTopY = 500f)
+        assertEquals(GhostMood.PEEK_KEYBOARD, brain.mood)
+        brain.setKeyboardState(visible = false, keyboardTopY = 800f)
+        assertEquals(GhostMood.ON_CALL, brain.mood)
+
+        brain.setInCall(false)
+        assertEquals(GhostMood.CALM, brain.mood)
     }
 
     @Test
@@ -259,6 +338,10 @@ class GhostCompanionBrainUnitTest {
             listOf(
                 File("src/main/java/com/ghostassist/app/companion/ScreenGeometry.kt"),
                 File("app/src/main/java/com/ghostassist/app/companion/ScreenGeometry.kt")
+            ).first { it.exists() },
+            listOf(
+                File("src/main/java/com/ghostassist/app/companion/GhostBrainTypes.kt"),
+                File("app/src/main/java/com/ghostassist/app/companion/GhostBrainTypes.kt")
             ).first { it.exists() },
             listOf(
                 File("src/main/java/com/ghostassist/app/companion/GhostCompanionBrain.kt"),

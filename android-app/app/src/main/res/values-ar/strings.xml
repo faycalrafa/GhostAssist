@@ -292,6 +292,9 @@
     <string name="about_up_to_date">أنت تستخدم أحدث إصدار.</string>
     <string name="about_update_failed">فشل التحقق من التحديثات</string>
     <string name="changelog_title">سجل التغييرات</string>
+    <string name="changelog_v110_heading">1.1.0 — الصوت وPhonon TTS وتطوير الشبح</string>
+    <string name="changelog_v110_body">دمج Phonon Voices للنطق، إجراءات صوتية قابلة للبرمجة، استماع صوتي بالضغط المطوّل، حالات TYPING وON_CALL الجديدة مع صوت الرعد، إصلاحات دورة حياة الشبح ولوحة المفاتيح، شاشة الترحيب الأولى وتطوير الدائرة للبحث عبر Lens والصوت.</string>
+    <string name="changelog_v110_details">• نطق Phonon Voices (PhononEngineManager وGhostTtsManager وبطاقة الإعدادات) مع كشف EN/FR/AR وتقسيم الجمل.\n• إجراءات صوتية قابلة للبرمجة (إنشاء وتعديل وحذف، منتقي التطبيقات، المنفّذ) واستماع صوتي بالضغط المطوّل.\n• حالتا TYPING (لوحة مفاتيح مصغّرة) وON_CALL (هاتف)، مؤثر الرعد لحيلة BOO، وساحة تجربة Playground.\n• إصلاح إعادة ربط التراكب وإشعار الإخفاء المؤقت، تكبير الصندوق، حفظ موضع الكتابة، شارة :cmd فوق الشبح والإغلاق بالنقر خارج النافذة.\n• إزالة طبقة الشبح الداخلية؛ إضافة شاشة الإعداد الأولى مع تفعيل التراكب افتراضيًا.\n• تطوير الدائرة للبحث بمشاركة Google Lens وأسئلة صوتية ورد صامت عبر Phonon.</string>
     <string name="changelog_v100_heading">1.0.0 — إعادة بناء GhostAssist بالكامل</string>
     <string name="changelog_v100_body">سمة Linear/Obsidian الداكنة والفاتحة بتكافؤ كامل EN/FR/AR وRTL، رفيق الشبح الحي بفيزياء وحيل كاملة، محرك :cmd في لوحة المفاتيح (:fix بدون تنفيذ، :fr، ردود فورية وتراجع)، ميزة الدائرة أو البحث، مركز LLM متعدد المحركات بجلسات معزولة، ومحرك مصانع ICM على الجهاز.</string>
 </resources>

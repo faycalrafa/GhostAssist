@@ -66,7 +66,7 @@
     <string name="settings_system_permissions_desc">Accessibility, overlay, notifications, battery &amp; mic</string>
     <string name="settings_system_logs_desc">Live diagnostics, level filters &amp; export</string>
     <string name="settings_system_about_desc">Version info &amp; GitHub release updates</string>
-    <string name="settings_system_changelog_desc">What changed in v1.0.0</string>
+    <string name="settings_system_changelog_desc">What changed in v1.1.0</string>
     <string name="settings_apply_port">Apply Port</string>
 
     <!-- Permissions extras -->

@@ -292,6 +292,9 @@
     <string name="about_up_to_date">You are on the latest version.</string>
     <string name="about_update_failed">Update check failed</string>
     <string name="changelog_title">Changelog</string>
+    <string name="changelog_v110_heading">1.1.0 — Voice, Phonon TTS &amp; Ghost Overhaul</string>
+    <string name="changelog_v110_body">Phonon Voices companion TTS, programmable Voice Actions, long-press speech-to-text overlay, new TYPING &amp; ON_CALL moods with thunder SFX, overlay lifecycle &amp; keyboard UX fixes, first-boot onboarding, and Circle-to-Search Lens/Voice overhaul.</string>
+    <string name="changelog_v110_details">• Phonon Voices TTS (PhononEngineManager, GhostTtsManager, Settings card) with EN/FR/AR detection &amp; sentence chunking.\n• Programmable Voice Actions CRUD, app picker, executor &amp; long-press Ghost voice listening.\n• New TYPING (mini-keyboard) &amp; ON_CALL (phone) moods, thunder SFX on BOO, and Playground sandbox.\n• Fixed overlay re-attach lifecycle, tuck notification, bigger box, typing position memory, above-Ghost :cmd badge &amp; outside-tap dismissal.\n• Removed in-app Ghost layer; added first-boot onboarding with default overlay ON.\n• Circle-to-Search overhaul with Google Lens share, Voice Q&amp;A &amp; silent Phonon reply.</string>
     <string name="changelog_v100_heading">1.0.0 — Clean-slate GhostAssist</string>
     <string name="changelog_v100_body">Linear/Obsidian Dark &amp; Light theme with EN/FR/AR RTL parity, living Ghost Companion with full physics and tricks, Keyboard :cmd engine (:fix non-executing, :fr, inline replies, Undo), Circle or Search, multi-engine LLM hub with fresh-session isolation, and on-device ICM Factory engine.</string>
 </resources>

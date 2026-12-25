@@ -66,7 +66,7 @@
     <string name="settings_system_permissions_desc">الوصول والظهور والإشعارات والبطارية والميكروفون</string>
     <string name="settings_system_logs_desc">تشخيصات مباشرة وتصفية المستويات والتصدير</string>
     <string name="settings_system_about_desc">معلومات الإصدار وتحديثات GitHub</string>
-    <string name="settings_system_changelog_desc">ما الجديد في الإصدار 1.0.0</string>
+    <string name="settings_system_changelog_desc">ما الجديد في الإصدار 1.1.0</string>
     <string name="settings_apply_port">تطبيق المنفذ</string>
 
     <!-- Permissions extras -->

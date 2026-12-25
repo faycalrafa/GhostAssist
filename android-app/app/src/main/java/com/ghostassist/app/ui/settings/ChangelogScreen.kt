@@ -57,6 +57,33 @@ fun ChangelogScreen(
                 ObsidianCard {
                     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         ObsidianStatusChip(
+                            label = "v1.1.0",
+                            accentColor = tokens.codeText,
+                            isCode = true
+                        )
+                        Text(
+                            text = stringResource(R.string.changelog_v110_heading),
+                            style = MaterialTheme.typography.titleLarge,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = stringResource(R.string.changelog_v110_body),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        Text(
+                            text = stringResource(R.string.changelog_v110_details),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+                }
+            }
+
+            item {
+                ObsidianCard {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        ObsidianStatusChip(
                             label = "v1.0.0",
                             accentColor = tokens.codeText,
                             isCode = true

@@ -16,18 +16,23 @@ enum class GhostMood {
     PEEK_KEYBOARD,
     THINKING,
     WORKING,
-    LISTENING
+    LISTENING,
+    TYPING,
+    ON_CALL
 }
 
 @Serializable
 data class GhostPetSettings(
-    val overlayEnabled: Boolean = false,
+    val overlayEnabled: Boolean = true,
     val freeRoaming: Boolean = true,
     val quietMode: Boolean = false,
     val keyboardPeekEnabled: Boolean = true,
     val reducedMotion: Boolean = false,
     val sizeScale: Float = 1.0f,
-    val tucked: Boolean = false
+    val tucked: Boolean = false,
+    val typingPosXFraction: Float? = null,
+    val typingPosYFraction: Float? = null,
+    val soundEffectsEnabled: Boolean = true
 )
 
 @Serializable

@@ -25,9 +25,9 @@ import com.ghostassist.app.R
 import com.ghostassist.app.theme.LocalAppTokens
 
 /**
- * Compact pill rendered beside the docked Ghost in Keyboard Mode.
- * Displays the detected `:cmd` badge (e.g. `:fix`, `:fr`, `:icm:feature`),
- * an Undo chip right after an in-place replacement, or a subtle prompt indicator.
+ * Compact pill rendered directly above the Ghost in Keyboard Mode.
+ * Displays the detected `:cmd` badge (e.g. `:fix`, `:fr`, `:icm:feature`) when present
+ * or busy, and an Undo chip right after an in-place replacement.
  */
 @Composable
 fun GhostKeyboardPeekChip(
@@ -38,6 +38,8 @@ fun GhostKeyboardPeekChip(
     onUndo: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val showCommand = !badgeText.isNullOrBlank() || isBusy
+    if (!showCommand && !canUndo) return
     val tokens = LocalAppTokens.current
     Row(
         modifier = modifier,
@@ -63,33 +65,37 @@ fun GhostKeyboardPeekChip(
             }
         }
 
-        Surface(
-            shape = RoundedCornerShape(10.dp),
-            color = MaterialTheme.colorScheme.surfaceContainerHigh,
-            contentColor = if (badgeText != null) tokens.codeText else MaterialTheme.colorScheme.onSurfaceVariant,
-            border = BorderStroke(1.dp, tokens.hairline),
-            tonalElevation = 0.dp,
-            shadowElevation = 0.dp,
-            modifier = Modifier.clickable(enabled = !isBusy, onClick = onExecute)
-        ) {
-            Row(
-                modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(5.dp)
+        if (showCommand) {
+            Surface(
+                shape = RoundedCornerShape(10.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                contentColor = tokens.codeText,
+                border = BorderStroke(1.dp, tokens.hairline),
+                tonalElevation = 0.dp,
+                shadowElevation = 0.dp,
+                modifier = Modifier.clickable(enabled = !isBusy, onClick = onExecute)
             ) {
-                if (isBusy) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(12.dp),
-                        strokeWidth = 1.6.dp,
-                        color = tokens.codeText
-                    )
+                Row(
+                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(5.dp)
+                ) {
+                    if (isBusy) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(12.dp),
+                            strokeWidth = 1.6.dp,
+                            color = tokens.codeText
+                        )
+                    }
+                    if (!badgeText.isNullOrBlank()) {
+                        Text(
+                            text = badgeText,
+                            fontSize = 11.sp,
+                            fontFamily = FontFamily.Monospace,
+                            fontWeight = FontWeight.Medium
+                        )
+                    }
                 }
-                Text(
-                    text = badgeText ?: stringResource(R.string.overlay_quick_prompt),
-                    fontSize = 11.sp,
-                    fontFamily = if (badgeText != null) FontFamily.Monospace else FontFamily.Default,
-                    fontWeight = FontWeight.Medium
-                )
             }
         }
     }

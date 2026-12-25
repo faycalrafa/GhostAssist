@@ -17,6 +17,10 @@ import com.ghostassist.app.util.AppLogger
 /**
  * Lightweight lifecycle/saved-state/ViewModelStore host so Jetpack Compose `ComposeView`
  * instances run safely inside `WindowManager` overlays owned by an `AccessibilityService`.
+ *
+ * Each instance is single-use per `attach()`: once [onDestroy] has run, a fresh
+ * `ServiceLifecycleOwner` must be created for the next overlay attach cycle because
+ * [LifecycleRegistry] cannot transition out of `DESTROYED`.
  */
 class ServiceLifecycleOwner : LifecycleOwner, ViewModelStoreOwner, SavedStateRegistryOwner {
 
@@ -24,6 +28,8 @@ class ServiceLifecycleOwner : LifecycleOwner, ViewModelStoreOwner, SavedStateReg
     private val store = ViewModelStore()
     private val savedStateController = SavedStateRegistryController.create(this)
     private var created = false
+    var isDestroyed: Boolean = false
+        private set
 
     override val lifecycle: Lifecycle
         get() = lifecycleRegistry
@@ -45,6 +51,10 @@ class ServiceLifecycleOwner : LifecycleOwner, ViewModelStoreOwner, SavedStateReg
     }
 
     fun onCreate() {
+        if (isDestroyed) {
+            AppLogger.w(TAG, "Ignoring lifecycle transition on destroyed ServiceLifecycleOwner")
+            return
+        }
         if (created) return
         try {
             savedStateController.performAttach()
@@ -57,6 +67,10 @@ class ServiceLifecycleOwner : LifecycleOwner, ViewModelStoreOwner, SavedStateReg
     }
 
     fun onStart() {
+        if (isDestroyed) {
+            AppLogger.w(TAG, "Ignoring lifecycle transition on destroyed ServiceLifecycleOwner")
+            return
+        }
         if (!created) onCreate()
         try {
             lifecycleRegistry.currentState = Lifecycle.State.STARTED
@@ -66,6 +80,10 @@ class ServiceLifecycleOwner : LifecycleOwner, ViewModelStoreOwner, SavedStateReg
     }
 
     fun onResume() {
+        if (isDestroyed) {
+            AppLogger.w(TAG, "Ignoring lifecycle transition on destroyed ServiceLifecycleOwner")
+            return
+        }
         if (!created) onCreate()
         try {
             lifecycleRegistry.currentState = Lifecycle.State.RESUMED
@@ -75,7 +93,7 @@ class ServiceLifecycleOwner : LifecycleOwner, ViewModelStoreOwner, SavedStateReg
     }
 
     fun onPause() {
-        if (!created) return
+        if (!created || isDestroyed) return
         try {
             if (lifecycleRegistry.currentState.isAtLeast(Lifecycle.State.STARTED)) {
                 lifecycleRegistry.currentState = Lifecycle.State.STARTED
@@ -86,7 +104,7 @@ class ServiceLifecycleOwner : LifecycleOwner, ViewModelStoreOwner, SavedStateReg
     }
 
     fun onStop() {
-        if (!created) return
+        if (!created || isDestroyed) return
         try {
             if (lifecycleRegistry.currentState.isAtLeast(Lifecycle.State.CREATED)) {
                 lifecycleRegistry.currentState = Lifecycle.State.CREATED
@@ -97,12 +115,18 @@ class ServiceLifecycleOwner : LifecycleOwner, ViewModelStoreOwner, SavedStateReg
     }
 
     fun onDestroy() {
-        if (!created) return
+        if (isDestroyed) return
+        if (!created) {
+            isDestroyed = true
+            return
+        }
         try {
             lifecycleRegistry.currentState = Lifecycle.State.DESTROYED
             store.clear()
             created = false
+            isDestroyed = true
         } catch (t: Throwable) {
+            isDestroyed = true
             AppLogger.w(TAG, "Failed destroying overlay lifecycle: ${t.message}", t)
         }
     }

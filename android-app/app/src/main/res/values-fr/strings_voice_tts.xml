@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tuck notification -->
+    <string name="ghost_tucked_channel_name">Compagnon Ghost masqué</string>
+    <string name="ghost_tucked_notif_title">Ghost est masqué</string>
+    <string name="ghost_tucked_notif_text">Touchez pour réafficher Ghost à l\'écran.</string>
+    <string name="ghost_untuck_action">Réafficher Ghost</string>
+
+    <!-- New moods & SFX -->
+    <string name="ghost_mood_typing">Saisie</string>
+    <string name="ghost_mood_on_call">En appel</string>
+    <string name="ghost_toggle_sfx">Effets sonores</string>
+
+    <!-- First-boot onboarding -->
+    <string name="onboarding_title">Découvrez votre Compagnon Ghost</string>
+    <string name="onboarding_subtitle">Flotte au-dessus de vos applis pour les actions vocales, l\'aide à l\'écran et les réponses discrètes.</string>
+    <string name="onboarding_enable_companion">Activer le Compagnon Ghost</string>
+    <string name="onboarding_enable_companion_desc">Afficher l\'overlay flottant Ghost sur toutes les applis. Vous pouvez le masquer à tout moment.</string>
+    <string name="onboarding_continue">Continuer</string>
+    <string name="onboarding_skip">Plus tard</string>
+
+    <!-- Optional phone & contacts permissions -->
+    <string name="perm_call_phone_title">Appels directs</string>
+    <string name="perm_call_phone_desc">Optionnel. Permet aux actions vocales de lancer un appel sans geste supplémentaire.</string>
+    <string name="perm_contacts_title">Accès aux contacts</string>
+    <string name="perm_contacts_desc">Optionnel. Choisissez des contacts pour les actions d\'appel et d\'e-mail.</string>
+
+    <!-- Phonon Voices companion TTS -->
+    <string name="phonon_section_title">Phonon Voices (TTS)</string>
+    <string name="phonon_note">Voix hors ligne haute qualité via l\'application Phonon pour des réponses lues à voix haute en silence.</string>
+    <string name="phonon_get">Obtenir Phonon Voices</string>
+    <string name="phonon_get_size">Obtenir Phonon Voices (%1$s)</string>
+    <string name="phonon_update">Mettre à jour Phonon Voices</string>
+    <string name="phonon_use">Utiliser Phonon Voices</string>
+    <string name="phonon_active">Phonon Voices actif</string>
+    <string name="phonon_disable">Désactiver Phonon Voices</string>
+    <string name="phonon_manage_voices">Gérer les voix</string>
+    <string name="phonon_test_voice">Tester la voix</string>
+    <string name="phonon_speech_rate">Vitesse de lecture</string>
+    <string name="phonon_silent_mode_hint">Les réponses sont lues à voix haute sans encombrer l\'écran.</string>
+    <string name="phonon_download_failed">Échec du téléchargement de Phonon Voices.</string>
+    <string name="phonon_checksum_failed">La vérification de l\'APK Phonon téléchargé a échoué.</string>
+    <string name="phonon_unavailable">La version de Phonon Voices est actuellement indisponible.</string>
+    <string name="phonon_install_failed">Impossible de lancer l\'installation de Phonon Voices.</string>
+
+    <!-- Voice Actions -->
+    <string name="nav_voice_actions">Actions vocales</string>
+    <string name="voice_actions_title">Actions vocales</string>
+    <string name="voice_actions_subtitle">Associez des mots-clés vocaux à des appels, e-mails, applis, recherches ou requêtes Ghost.</string>
+    <string name="voice_actions_add">Ajouter une action vocale</string>
+    <string name="voice_actions_empty">Aucune action vocale. Ajoutez une règle par mot-clé pour commencer.</string>
+    <string name="voice_actions_reset">Réinitialiser par défaut</string>
+    <string name="voice_actions_test">Tester la règle</string>
+    <string name="voice_action_keyword">Mot-clé déclencheur</string>
+    <string name="voice_action_label">Libellé affiché</string>
+    <string name="voice_action_type">Type d\'action</string>
+    <string name="voice_action_target">Cible</string>
+    <string name="voice_action_pick_contact">Choisir un contact</string>
+    <string name="voice_action_pick_app">Choisir une appli</string>
+    <string name="voice_action_email_subject">Objet de l\'e-mail</string>
+    <string name="voice_action_email_body">Corps de l\'e-mail</string>
+    <string name="voice_action_type_call">Appeler un contact</string>
+    <string name="voice_action_type_email">Envoyer un e-mail</string>
+    <string name="voice_action_type_app">Ouvrir une appli</string>
+    <string name="voice_action_type_chrome">Rechercher sur Chrome</string>
+    <string name="voice_action_type_url">Ouvrir une URL</string>
+    <string name="voice_action_type_ask">Demander à Ghost</string>
+    <string name="voice_action_delete_confirm">Supprimer cette action vocale ?</string>
+    <string name="voice_listening_hint">Écoute…</string>
+    <string name="voice_mic_permission_needed">L\'autorisation du microphone est requise pour les actions vocales.</string>
+    <string name="voice_no_match">Aucune action vocale correspondante trouvée.</string>
+    <string name="voice_error_generic">Impossible d\'exécuter l\'action vocale.</string>
+    <string name="voice_executed_fmt">Exécuté : %1$s</string>
+    <string name="voice_app_picker_title">Choisir une application</string>
+    <string name="voice_app_picker_search">Rechercher des applications</string>
+
+    <!-- Circle-to-Search Lens & Voice -->
+    <string name="circle_action_lens">Google Lens</string>
+    <string name="circle_action_ask_voice">Demander à la voix</string>
+    <string name="circle_lens_unavailable">Google Lens n\'est pas disponible sur cet appareil.</string>
+</resources>

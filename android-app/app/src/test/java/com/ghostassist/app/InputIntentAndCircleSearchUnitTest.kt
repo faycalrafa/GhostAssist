@@ -6,6 +6,7 @@ import com.ghostassist.app.companion.input.CircleSearchGeometry
 import com.ghostassist.app.companion.input.InputIntentResolver
 import com.ghostassist.app.companion.input.InputUndoBuffer
 import com.ghostassist.app.companion.input.LassoPoint
+import com.ghostassist.app.companion.overlay.CircleSearchLensLauncher
 import com.ghostassist.app.data.CommandRepository
 import com.ghostassist.app.domain.InputIntent
 import com.ghostassist.app.domain.QuickCommand
@@ -218,6 +219,22 @@ class InputIntentAndCircleSearchUnitTest {
         assertEquals(
             "Top left\nTop right\nBottom line",
             CircleSearchGeometry.joinIntersectingText(nodes, lasso)
+        )
+    }
+
+    @Test
+    fun circleLensLauncher_buildsEncodedFallbackSearchUrl() {
+        assertEquals(
+            "https://www.google.com/search?q=hello+world",
+            CircleSearchLensLauncher.buildGoogleWebSearchUrl("hello world")
+        )
+        assertEquals(
+            "https://www.google.com/search?q=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7",
+            CircleSearchLensLauncher.buildGoogleWebSearchUrl("مرحبا")
+        )
+        assertEquals(
+            "https://www.google.com/search?q=search",
+            CircleSearchLensLauncher.buildGoogleWebSearchUrl("   ")
         )
     }
 

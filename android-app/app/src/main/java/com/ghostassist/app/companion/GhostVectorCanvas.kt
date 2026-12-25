@@ -18,10 +18,8 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.nativeCanvas
 import com.ghostassist.app.domain.GhostMood
 import kotlin.math.PI
-import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.sin
@@ -36,11 +34,11 @@ private val ArmLeftColor = Color(0xFF1E8FD0)
 private val ArmRightColor = Color(0xFF2563EB)
 private val InkEye = Color(0xFF0F1626)
 private val CheekPink = Color(0xFFF9A8D4)
-private val PuffMist = Color(0xFF93C5FD)
-private val UmbrellaCanopy = Color(0xFFF4F4F5)
-private val UmbrellaStick = Color(0xFFE4E4E7)
-private val UmbrellaRib = Color(0xFF111113)
 private val GlassesRim = Color(0xFFF4F4F5)
+
+private const val LOGICAL_CANVAS_SIZE = 150f
+private const val BODY_OFFSET_X = 43f
+private const val BODY_OFFSET_Y = 52f
 
 /** Builds the GhostDesk 3-scallop body outline with a live rippling hem in 64x64 viewBox space. */
 fun buildGhostBodyPath(t: Float, wave: Float, target: Path = Path()): Path {
@@ -74,7 +72,8 @@ fun GhostVectorCanvas(
     waveAmp: Float = 1.5f,
     gazeX: Float = 0f,
     gazeY: Float = 0f,
-    workProgress: Float = 0f
+    workProgress: Float = 0f,
+    paddedCanvas: Boolean = false
 ) {
     val bodyPath = remember { Path() }
     val facetPath = remember {
@@ -104,35 +103,44 @@ fun GhostVectorCanvas(
     }
 
     Canvas(modifier = modifier.graphicsLayer { clip = false }) {
-        val unitScale = min(size.width, size.height) / 64f
-        val offsetX = (size.width - 64f * unitScale) * 0.5f
-        val offsetY = (size.height - 64f * unitScale) * 0.5f
+        val logicalSize = if (paddedCanvas) LOGICAL_CANVAS_SIZE else 64f
+        val unitScale = min(size.width, size.height) / logicalSize
+        val offsetX = (size.width - logicalSize * unitScale) * 0.5f
+        val offsetY = (size.height - logicalSize * unitScale) * 0.5f
+        val innerX = if (paddedCanvas) BODY_OFFSET_X else 0f
+        val innerY = if (paddedCanvas) BODY_OFFSET_Y else 0f
 
         translate(left = offsetX, top = offsetY) {
             scale(scaleX = unitScale, scaleY = unitScale, pivot = Offset.Zero) {
-                if (mood == GhostMood.LISTENING) drawListeningHalo(timeSec)
-                if (mood == GhostMood.WORKING || mood == GhostMood.THINKING) {
-                    drawOrbitRing(timeSec, workProgress, ringBrush)
-                }
-                if (mood == GhostMood.POOF) {
-                    drawPoofPuffs(moodElapsedSec)
-                    return@scale
-                }
+                translate(left = innerX, top = innerY) {
+                    if (mood == GhostMood.LISTENING) drawListeningHalo(timeSec)
+                    if (mood == GhostMood.WORKING || mood == GhostMood.THINKING) {
+                        drawOrbitRing(timeSec, workProgress, ringBrush)
+                    }
+                    if (mood == GhostMood.POOF) {
+                        drawPoofPuffs(moodElapsedSec)
+                        return@translate
+                    }
 
-                val isHappy = mood == GhostMood.HAPPY || mood == GhostMood.HELD
-                val bodyScale = computeBodyScale(mood, moodElapsedSec)
-                val bodyRot = computeBodyRotation(mood, moodElapsedSec, timeSec, isHappy)
-                val bodyLiftY = if (isHappy) -4f * (0.5f - 0.5f * cos(timeSec * (2f * PI.toFloat() / 0.5f))) else 0f
+                    val isHappy = mood == GhostMood.HAPPY || mood == GhostMood.HELD
+                    val bodyScale = computeBodyScale(mood, moodElapsedSec)
+                    val bodyRot = computeBodyRotation(mood, moodElapsedSec, timeSec, isHappy)
+                    val bodyLiftY = if (isHappy) -4f * (0.5f - 0.5f * cos(timeSec * (2f * PI.toFloat() / 0.5f))) else 0f
 
-                translate(left = 0f, top = bodyLiftY) {
-                    rotate(degrees = bodyRot, pivot = Offset(32f, 38.4f)) {
-                        scale(scaleX = bodyScale.first, scaleY = bodyScale.second, pivot = Offset(32f, 38.4f)) {
-                            if (mood == GhostMood.UMBRELLA) drawUmbrella(moodElapsedSec)
-                            drawArms(mood, isHappy, timeSec)
-                            drawBody(bodyPath, facetPath, shadePath, mainBrush, facetBrush, timeSec, waveAmp)
-                            if (isHappy) drawRosyCheeks()
-                            drawFace(mood, isHappy, timeSec, gazeX, gazeY)
-                            if (mood == GhostMood.SLEEP) drawSleepZzz(timeSec)
+                    translate(left = 0f, top = bodyLiftY) {
+                        rotate(degrees = bodyRot, pivot = Offset(32f, 38.4f)) {
+                            scale(scaleX = bodyScale.first, scaleY = bodyScale.second, pivot = Offset(32f, 38.4f)) {
+                                if (mood == GhostMood.UMBRELLA) drawUmbrella(moodElapsedSec)
+                                drawArms(mood, isHappy, timeSec)
+                                drawBody(bodyPath, facetPath, shadePath, mainBrush, facetBrush, timeSec, waveAmp)
+                                if (isHappy) drawRosyCheeks()
+                                drawFace(mood, isHappy, timeSec, gazeX, gazeY)
+                                if (mood == GhostMood.PEEK_KEYBOARD || mood == GhostMood.TYPING) {
+                                    drawMiniKeyboard(timeSec, mood == GhostMood.TYPING)
+                                }
+                                if (mood == GhostMood.ON_CALL) drawPhoneHandset(timeSec)
+                                if (mood == GhostMood.SLEEP) drawSleepZzz(timeSec)
+                            }
                         }
                     }
                 }
@@ -146,23 +154,23 @@ private fun computeBodyScale(mood: GhostMood, elapsed: Float): Pair<Float, Float
         val p = (elapsed / 0.9f).coerceIn(0f, 1f)
         when {
             p < 0.30f -> {
-                val k = easeOutBack(p / 0.30f)
-                lerp(0.7f, 1.7f, k) to lerp(0.6f, 1.7f, k)
+                val k = propEaseOutBack(p / 0.30f)
+                propLerp(0.7f, 1.7f, k) to propLerp(0.6f, 1.7f, k)
             }
             p < 0.75f -> {
                 val k = (p - 0.30f) / 0.45f
-                val s = lerp(1.7f, 1.6f, k)
+                val s = propLerp(1.7f, 1.6f, k)
                 s to s
             }
             else -> {
                 val k = (p - 0.75f) / 0.25f
-                val s = lerp(1.6f, 1.0f, k)
+                val s = propLerp(1.6f, 1.0f, k)
                 s to s
             }
         }
     }
     GhostMood.POP -> {
-        val s = easeOutBack((elapsed / 0.5f).coerceIn(0f, 1f), overshoot = 2.0f).coerceAtLeast(0f)
+        val s = propEaseOutBack((elapsed / 0.5f).coerceIn(0f, 1f), overshoot = 2.0f).coerceAtLeast(0f)
         s to s
     }
     else -> 1f to 1f
@@ -172,8 +180,8 @@ private fun computeBodyRotation(mood: GhostMood, elapsed: Float, timeSec: Float,
     isHappy -> sin(timeSec * (2f * PI.toFloat() / 0.5f)) * 5f
     mood == GhostMood.BOO -> {
         val p = (elapsed / 0.9f).coerceIn(0f, 1f)
-        if (p in 0.30f..0.75f) lerp(0f, 3f, (p - 0.30f) / 0.45f)
-        else if (p > 0.75f) lerp(3f, 0f, (p - 0.75f) / 0.25f)
+        if (p in 0.30f..0.75f) propLerp(0f, 3f, (p - 0.30f) / 0.45f)
+        else if (p > 0.75f) propLerp(3f, 0f, (p - 0.75f) / 0.25f)
         else 0f
     }
     else -> 0f
@@ -182,21 +190,26 @@ private fun computeBodyRotation(mood: GhostMood, elapsed: Float, timeSec: Float,
 private fun DrawScope.drawArms(mood: GhostMood, isHappy: Boolean, timeSec: Float) {
     val wavePhase = 0.5f - 0.5f * cos(timeSec * (PI.toFloat() / 0.36f))
     val leftDeg = when {
-        isHappy -> lerp(20f, 62f, wavePhase)
+        isHappy -> propLerp(20f, 62f, wavePhase)
         mood == GhostMood.BOO -> 60f
+        mood == GhostMood.PEEK_KEYBOARD || mood == GhostMood.TYPING -> -18f
         else -> 0f
     }
     val rightDeg = when {
-        isHappy -> lerp(-20f, -62f, wavePhase)
+        isHappy -> propLerp(-20f, -62f, wavePhase)
         mood == GhostMood.BOO -> -60f
         mood == GhostMood.UMBRELLA -> -70f
+        mood == GhostMood.PEEK_KEYBOARD || mood == GhostMood.TYPING -> 18f
+        mood == GhostMood.ON_CALL -> -52f
         else -> 0f
     }
-    rotate(degrees = leftDeg, pivot = Offset(11.5f, 36f)) {
-        drawOval(ArmLeftColor, Offset(1.5f, 32.4f), Size(10f, 7.2f))
+    val leftBobY = if (mood == GhostMood.TYPING) sin(timeSec * 28f) * 2.2f else 0f
+    val rightBobY = if (mood == GhostMood.TYPING) sin(timeSec * 28f + PI.toFloat()) * 2.2f else 0f
+    rotate(degrees = leftDeg, pivot = Offset(11.5f, 36f + leftBobY)) {
+        drawOval(ArmLeftColor, Offset(1.5f, 32.4f + leftBobY), Size(10f, 7.2f))
     }
-    rotate(degrees = rightDeg, pivot = Offset(52.5f, 36f)) {
-        drawOval(ArmRightColor, Offset(52.5f, 32.4f), Size(10f, 7.2f))
+    rotate(degrees = rightDeg, pivot = Offset(52.5f, 36f + rightBobY)) {
+        drawOval(ArmRightColor, Offset(52.5f, 32.4f + rightBobY), Size(10f, 7.2f))
     }
 }
 
@@ -242,14 +255,15 @@ private fun DrawScope.drawFace(mood: GhostMood, isHappy: Boolean, timeSec: Float
             val blinkPhase = (timeSec % 4.6f) / 4.6f
             val blinkScaleY = when {
                 blinkPhase < 0.94f -> 1f
-                blinkPhase < 0.97f -> lerp(1f, 0.08f, (blinkPhase - 0.94f) / 0.03f)
-                else -> lerp(0.08f, 1f, (blinkPhase - 0.97f) / 0.03f)
+                blinkPhase < 0.97f -> propLerp(1f, 0.08f, (blinkPhase - 0.94f) / 0.03f)
+                else -> propLerp(0.08f, 1f, (blinkPhase - 0.97f) / 0.03f)
             }
+            val effectiveGazeY = if (mood == GhostMood.PEEK_KEYBOARD || mood == GhostMood.TYPING) 0.65f else gazeY
             scale(scaleX = 1f, scaleY = blinkScaleY, pivot = Offset(32f, 31f)) {
                 drawRoundRect(InkEye, Offset(17f, 23.5f), Size(11f, 15f), CornerRadius(5.5f, 5.5f))
                 drawRoundRect(InkEye, Offset(36f, 23.5f), Size(11f, 15f), CornerRadius(5.5f, 5.5f))
                 val px = gazeX * 2.6f
-                val py = gazeY * 4f
+                val py = effectiveGazeY * 4f
                 drawCircle(Color.White, radius = 2.3f, center = Offset(22.5f + px, 31f + py))
                 drawCircle(Color.White, radius = 2.3f, center = Offset(41.5f + px, 31f + py))
             }
@@ -267,131 +281,17 @@ private fun DrawScope.drawFace(mood: GhostMood, isHappy: Boolean, timeSec: Float
         drawPath(bridge, GlassesRim, style = Stroke(width = 1.8f, cap = StrokeCap.Round))
     }
 
-    if (mood == GhostMood.BOO) {
-        drawOval(InkEye, Offset(27.4f, 39.4f), Size(9.2f, 11.2f))
-    } else {
-        val smile = Path().apply {
-            moveTo(29.5f, 41.5f); cubicTo(30.5f, 43.6f, 33.5f, 43.6f, 34.5f, 41.5f)
+    when (mood) {
+        GhostMood.BOO -> drawOval(InkEye, Offset(27.4f, 39.4f), Size(9.2f, 11.2f))
+        GhostMood.ON_CALL -> {
+            val h = propLerp(2.4f, 4.6f, 0.5f + 0.5f * sin(timeSec * 9.5f))
+            drawOval(InkEye, Offset(29.8f, 42.4f - h * 0.5f), Size(4.4f, h))
         }
-        drawPath(smile, InkEye, style = Stroke(width = 2f, cap = StrokeCap.Round))
-    }
-}
-
-private fun DrawScope.drawUmbrella(elapsed: Float) {
-    val s = lerp(0.1f, 1.0f, easeOutBack((elapsed / 0.45f).coerceIn(0f, 1f), overshoot = 1.8f))
-    scale(scaleX = s, scaleY = s, pivot = Offset(36f, 8f)) {
-        drawLine(UmbrellaStick, Offset(36f, -20f), Offset(36f, 8f), strokeWidth = 2f, cap = StrokeCap.Round)
-        val canopy = Path().apply {
-            moveTo(4f, -8f)
-            cubicTo(6f, -25f, 22f, -31f, 36f, -31f)
-            cubicTo(50f, -31f, 66f, -25f, 68f, -8f)
-            cubicTo(63f, -12f, 57f, -12f, 52f, -8f)
-            cubicTo(47f, -12f, 41f, -12f, 36f, -8f)
-            cubicTo(31f, -12f, 25f, -12f, 20f, -8f)
-            cubicTo(15f, -12f, 9f, -12f, 4f, -8f)
-            close()
+        else -> {
+            val smile = Path().apply {
+                moveTo(29.5f, 41.5f); cubicTo(30.5f, 43.6f, 33.5f, 43.6f, 34.5f, 41.5f)
+            }
+            drawPath(smile, InkEye, style = Stroke(width = 2f, cap = StrokeCap.Round))
         }
-        drawPath(canopy, UmbrellaCanopy)
-        val ribs = Path().apply {
-            moveTo(20f, -8f); cubicTo(22f, -20f, 28f, -28f, 36f, -31f)
-            cubicTo(44f, -28f, 50f, -20f, 52f, -8f)
-        }
-        drawPath(ribs, UmbrellaRib.copy(alpha = 0.25f), style = Stroke(width = 1.2f))
     }
-}
-
-private fun DrawScope.drawPoofPuffs(elapsed: Float) {
-    val p = (elapsed / 0.42f).coerceIn(0f, 1f)
-    val eased = 1f - (1f - p) * (1f - p)
-    val dist = 34f * eased
-    val radius = 4f * lerp(1f, 0.1f, eased)
-    val alpha = (1f - eased).coerceIn(0f, 1f)
-    for (angleDeg in intArrayOf(0, 60, 120, 180, 240, 300)) {
-        val rad = angleDeg * (PI.toFloat() / 180f)
-        val cx = 32f + cos(rad) * dist
-        val cy = 32f + sin(rad) * dist
-        drawCircle(PuffMist.copy(alpha = alpha), radius = radius, center = Offset(cx, cy))
-    }
-}
-
-private fun DrawScope.drawSleepZzz(timeSec: Float) {
-    val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
-        color = android.graphics.Color.parseColor("#E4E4E7")
-        typeface = android.graphics.Typeface.create(android.graphics.Typeface.MONOSPACE, android.graphics.Typeface.BOLD)
-    }
-    fun drawGlyph(x: Float, baseY: Float, size: Float, delay: Float) {
-        val p = ((timeSec + delay) % 2.4f) / 2.4f
-        val dy = lerp(6f, -6f, p)
-        val alpha = if (p < 0.5f) p * 2f else (1f - p) * 2f
-        paint.textSize = size
-        paint.alpha = (alpha.coerceIn(0f, 1f) * 255).toInt()
-        drawContext.canvas.nativeCanvas.drawText("z", x, baseY + dy, paint)
-    }
-    drawGlyph(50f, 8f, 11f, delay = 0f)
-    drawGlyph(58f, -2f, 9f, delay = 1.8f)
-}
-
-private fun DrawScope.drawOrbitRing(timeSec: Float, progress: Float, brush: Brush) {
-    val inset = -4f
-    val arcSize = Size(72f, 72f)
-    val topLeft = Offset(inset, inset)
-    drawArc(
-        color = SkyTop.copy(alpha = 0.16f),
-        startAngle = 0f,
-        sweepAngle = 360f,
-        useCenter = false,
-        topLeft = topLeft,
-        size = arcSize,
-        style = Stroke(width = 2.6f)
-    )
-    if (progress > 0f) {
-        drawArc(
-            brush = brush,
-            startAngle = -90f,
-            sweepAngle = 360f * progress.coerceIn(0f, 1f),
-            useCenter = false,
-            topLeft = topLeft,
-            size = arcSize,
-            style = Stroke(width = 2.8f, cap = StrokeCap.Round)
-        )
-    } else {
-        val start = (timeSec * 190f) % 360f
-        drawArc(
-            brush = brush,
-            startAngle = start,
-            sweepAngle = 110f,
-            useCenter = false,
-            topLeft = topLeft,
-            size = arcSize,
-            style = Stroke(width = 2.8f, cap = StrokeCap.Round)
-        )
-    }
-}
-
-private fun DrawScope.drawListeningHalo(timeSec: Float) {
-    val p = (timeSec * 0.85f) % 1f
-    val r = lerp(28f, 44f, p)
-    val alpha = (1f - p) * 0.45f
-    drawCircle(
-        color = SkyTop.copy(alpha = alpha),
-        radius = r,
-        center = Offset(32f, 32f),
-        style = Stroke(width = 2.2f)
-    )
-    val innerAlpha = 0.2f + 0.12f * abs(sin(timeSec * 3.2f))
-    drawCircle(
-        color = PuffMist.copy(alpha = innerAlpha),
-        radius = 33f,
-        center = Offset(32f, 32f),
-        style = Stroke(width = 1.4f)
-    )
-}
-
-private fun lerp(start: Float, end: Float, fraction: Float): Float =
-    start + (end - start) * fraction
-
-private fun easeOutBack(x: Float, overshoot: Float = 1.70158f): Float {
-    val c3 = overshoot + 1f
-    val t = x - 1f
-    return 1f + c3 * t * t * t + overshoot * t * t
 }

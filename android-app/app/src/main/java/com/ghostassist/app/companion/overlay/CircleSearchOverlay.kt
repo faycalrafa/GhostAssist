@@ -14,13 +14,11 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -76,14 +74,15 @@ data class CircleSearchSelection(
  * Draws the screenshot (if captured) + translucent scrim + glowing sky-cobalt lasso Path,
  * extracts intersecting Accessibility text, and offers the Obsidian action sheet.
  */
+@Suppress("UNUSED_PARAMETER")
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun CircleSearchOverlay(
     screenshot: Bitmap?,
     textNodes: List<AccessibleTextNode>,
-    answerText: String?,
-    errorText: String?,
-    isBusy: Boolean,
+    answerText: String? = null,
+    errorText: String? = null,
+    isBusy: Boolean = false,
     onAction: (CircleSearchAction, CircleSearchSelection) -> Unit,
     onDismiss: () -> Unit
 ) {
@@ -226,25 +225,6 @@ fun CircleSearchOverlay(
                     )
                 }
 
-                if (isBusy) {
-                    CircularProgressIndicator(
-                        modifier = Modifier.size(18.dp),
-                        strokeWidth = 2.dp
-                    )
-                } else if (!errorText.isNullOrBlank()) {
-                    Text(
-                        text = errorText,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.error
-                    )
-                } else if (!answerText.isNullOrBlank()) {
-                    Text(
-                        text = answerText,
-                        style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 20.sp),
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                }
-
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -252,7 +232,6 @@ fun CircleSearchOverlay(
                     if (activeSelection != null) {
                         Button(
                             onClick = { onAction(CircleSearchAction.ASK_GHOST, activeSelection) },
-                            enabled = !isBusy,
                             shape = RoundedCornerShape(8.dp),
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                             colors = ButtonDefaults.buttonColors(
@@ -261,13 +240,10 @@ fun CircleSearchOverlay(
                             ),
                             elevation = ButtonDefaults.buttonElevation(0.dp, 0.dp, 0.dp)
                         ) {
-                            Text(stringResource(R.string.circle_action_ask), fontSize = 13.sp)
+                            Text(stringResource(R.string.circle_action_ask_voice), fontSize = 13.sp)
                         }
-                        SheetOutlineButton(stringResource(R.string.circle_action_search), !isBusy) {
+                        SheetOutlineButton(stringResource(R.string.circle_action_lens), true) {
                             onAction(CircleSearchAction.WEB_SEARCH, activeSelection)
-                        }
-                        SheetOutlineButton(stringResource(R.string.circle_action_translate), !isBusy) {
-                            onAction(CircleSearchAction.TRANSLATE, activeSelection)
                         }
                         SheetOutlineButton(stringResource(R.string.circle_action_copy), true) {
                             onAction(CircleSearchAction.COPY, activeSelection)

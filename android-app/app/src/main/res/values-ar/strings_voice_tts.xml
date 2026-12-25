@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tuck notification -->
+    <string name="ghost_tucked_channel_name">رفيق Ghost المخفي</string>
+    <string name="ghost_tucked_notif_title">تم إخفاء Ghost مؤقتاً</string>
+    <string name="ghost_tucked_notif_text">اضغط لإعادة Ghost إلى الشاشة.</string>
+    <string name="ghost_untuck_action">إعادة إظهار Ghost</string>
+
+    <!-- New moods & SFX -->
+    <string name="ghost_mood_typing">يكتب</string>
+    <string name="ghost_mood_on_call">في مكالمة</string>
+    <string name="ghost_toggle_sfx">المؤثرات الصوتية</string>
+
+    <!-- First-boot onboarding -->
+    <string name="onboarding_title">تعرّف على رفيقك Ghost</string>
+    <string name="onboarding_subtitle">يطفو فوق أي تطبيق لتنفيذ الأوامر الصوتية ومساعدة الشاشة والردود الصامتة.</string>
+    <string name="onboarding_enable_companion">تفعيل رفيق Ghost</string>
+    <string name="onboarding_enable_companion_desc">عرض نافذة Ghost العائمة فوق التطبيقات. يمكنك إخفاؤها في أي وقت.</string>
+    <string name="onboarding_continue">متابعة</string>
+    <string name="onboarding_skip">تخطي الآن</string>
+
+    <!-- Optional phone & contacts permissions -->
+    <string name="perm_call_phone_title">المكالمات المباشرة</string>
+    <string name="perm_call_phone_desc">اختياري. يتيح للأوامر الصوتية إجراء المكالمات دون ضغطة إضافية.</string>
+    <string name="perm_contacts_title">الوصول إلى جهات الاتصال</string>
+    <string name="perm_contacts_desc">اختياري. اختر جهات اتصال لأوامر الاتصال والبريد الصوتي.</string>
+
+    <!-- Phonon Voices companion TTS -->
+    <string name="phonon_section_title">Phonon Voices (TTS)</string>
+    <string name="phonon_note">أصوات عالية الجودة دون إنترنت عبر تطبيق Phonon لقراءة الردود بصوت مسموع وبصمت على الشاشة.</string>
+    <string name="phonon_get">تنزيل Phonon Voices</string>
+    <string name="phonon_get_size">تنزيل Phonon Voices (%1$s)</string>
+    <string name="phonon_update">تحديث Phonon Voices</string>
+    <string name="phonon_use">استخدام Phonon Voices</string>
+    <string name="phonon_active">Phonon Voices نشط</string>
+    <string name="phonon_disable">تعطيل Phonon Voices</string>
+    <string name="phonon_manage_voices">إدارة الأصوات</string>
+    <string name="phonon_test_voice">اختبار الصوت</string>
+    <string name="phonon_speech_rate">سرعة القراءة</string>
+    <string name="phonon_silent_mode_hint">تُقرأ الإجابات بصوت مسموع دون إشغال الشاشة.</string>
+    <string name="phonon_download_failed">فشل تنزيل Phonon Voices.</string>
+    <string name="phonon_checksum_failed">فشل التحقق من سلامة ملف Phonon APK.</string>
+    <string name="phonon_unavailable">إصدار Phonon Voices غير متاح حالياً.</string>
+    <string name="phonon_install_failed">تعذّر بدء تثبيت Phonon Voices.</string>
+
+    <!-- Voice Actions -->
+    <string name="nav_voice_actions">الأوامر الصوتية</string>
+    <string name="voice_actions_title">الأوامر الصوتية</string>
+    <string name="voice_actions_subtitle">اربط الكلمات المنطوقة بالمكالمات أو البريد أو التطبيقات أو البحث أو أسئلة Ghost.</string>
+    <string name="voice_actions_add">إضافة أمر صوتي</string>
+    <string name="voice_actions_empty">لا توجد أوامر صوتية بعد. أضف قاعدة بكلمة مفتاحية للبدء.</string>
+    <string name="voice_actions_reset">استعادة الافتراضي</string>
+    <string name="voice_actions_test">اختبار القاعدة</string>
+    <string name="voice_action_keyword">الكلمة المفتاحية</string>
+    <string name="voice_action_label">الاسم الظاهر</string>
+    <string name="voice_action_type">نوع الإجراء</string>
+    <string name="voice_action_target">الهدف</string>
+    <string name="voice_action_pick_contact">اختر جهة اتصال</string>
+    <string name="voice_action_pick_app">اختر تطبيقاً</string>
+    <string name="voice_action_email_subject">موضوع البريد</string>
+    <string name="voice_action_email_body">نص البريد</string>
+    <string name="voice_action_type_call">الاتصال بجهة اتصال</string>
+    <string name="voice_action_type_email">إرسال بريد إلكتروني</string>
+    <string name="voice_action_type_app">فتح تطبيق</string>
+    <string name="voice_action_type_chrome">البحث في Chrome</string>
+    <string name="voice_action_type_url">فتح رابط</string>
+    <string name="voice_action_type_ask">اسأل Ghost</string>
+    <string name="voice_action_delete_confirm">هل تريد حذف هذا الأمر الصوتي؟</string>
+    <string name="voice_listening_hint">جارٍ الاستماع…</string>
+    <string name="voice_mic_permission_needed">إذن الميكروفون مطلوب للأوامر الصوتية.</string>
+    <string name="voice_no_match">لم يتم العثور على أمر صوتي مطابق.</string>
+    <string name="voice_error_generic">تعذّر تنفيذ الأمر الصوتي.</string>
+    <string name="voice_executed_fmt">تم التنفيذ: %1$s</string>
+    <string name="voice_app_picker_title">اختر تطبيقاً</string>
+    <string name="voice_app_picker_search">ابحث في التطبيقات</string>
+
+    <!-- Circle-to-Search Lens & Voice -->
+    <string name="circle_action_lens">Google Lens</string>
+    <string name="circle_action_ask_voice">اسأل بالصوت</string>
+    <string name="circle_lens_unavailable">تطبيق Google Lens غير متاح على هذا الجهاز.</string>
+</resources>

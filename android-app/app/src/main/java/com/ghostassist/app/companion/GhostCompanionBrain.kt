@@ -9,28 +9,6 @@ import kotlin.math.sin
 import kotlin.random.Random
 
 /** Pure Kotlin living Ghost Companion brain ported from `brain.ts` + Android extensions. ZERO `android.*` imports. */
-enum class GhostPlan { REST, READ, FOLLOW }
-
-sealed interface GhostBrainEvent {
-    data class MoodChanged(val mood: GhostMood) : GhostBrainEvent
-    data class ReadingSection(val section: String?) : GhostBrainEvent
-    data object Sleepy : GhostBrainEvent
-    data class Thunder(val x: Float) : GhostBrainEvent
-    data class SpeakKey(val key: String) : GhostBrainEvent
-}
-
-data class GhostSnapshot(
-    val x: Float, val y: Float, val vx: Float, val vy: Float,
-    val bob: Float, val tiltDeg: Float, val timeSec: Float, val waveAmp: Float,
-    val gazeX: Float, val gazeY: Float, val mood: GhostMood, val moodElapsedSec: Float,
-    val plan: GhostPlan, val peek: Boolean, val passThroughTaps: Boolean,
-    val held: Boolean, val asleep: Boolean, val headroom: Float,
-    val keyboardDocked: Boolean, val tucked: Boolean,
-    val readingHighlightBox: Box?, val readingIsRtl: Boolean,
-    val thunderPulseId: Long, val thunderOriginX: Float,
-    val bubbleSeat: Int, val workProgress: Float
-)
-
 private data class ReadingState(val target: ReadableTextBox, val lines: List<ReadableLine>, var index: Int, var startedAtSec: Float)
 private data class ReadingSpot(val x: Float, val dyFromTop: Float)
 
@@ -51,7 +29,8 @@ class GhostCompanionBrain(
         const val BOO_DURATION_SEC = 1.5f; const val UMBRELLA_DURATION_SEC = 7.0f
         const val POOF_DURATION_SEC = 0.44f; const val POP_DURATION_SEC = 1.26f
         const val DEFAULT_GHOST_HALF_PX = 28f; const val DEFAULT_PEEK_OFFSET_PX = 14f
-        const val KEYBOARD_GAP_PX = 16f
+        const val KEYBOARD_GAP_PX = 16f; const val DEFAULT_TYPING_ABOVE_KBD_PX = 120f
+        const val TYPING_DECAY_SEC = 1.4f
         private val TRICKS = listOf(GhostMood.BOO, GhostMood.UMBRELLA, GhostMood.POOF)
         private val EDGE_FRACTIONS = listOf(0.86f, 0.70f, 0.54f, 0.38f, 0.24f)
     }
@@ -90,7 +69,10 @@ class GhostCompanionBrain(
     private var pendingPopAfterPoof = false
     private var assistantMood: GhostMood? = null; private var workProgress = 0f
     private var keyboardVisible = false; private var keyboardTopY = viewportHeight * 0.6f
+    private var typingPosXFraction: Float? = null; private var typingPosYFraction: Float? = null
+    private var typingClearancePx: Float = DEFAULT_TYPING_ABOVE_KBD_PX
     private var ghostHalfHeight = DEFAULT_GHOST_HALF_PX; private var peekOffsetPx = DEFAULT_PEEK_OFFSET_PX
+    private var typingActiveUntil = -1f; private var inCall = false
     private var thunderPulseId = 0L; private var thunderOriginX = 0f
     private val pendingEvents = mutableListOf<GhostBrainEvent>()
 
@@ -105,13 +87,8 @@ class GhostCompanionBrain(
     }
 
     fun updateViewport(width: Float, height: Float, isRtl: Boolean = this.isRtl) {
-        viewportWidth = max(1f, width)
-        viewportHeight = max(1f, height)
-        this.isRtl = isRtl
-        if (reducedMotion) {
-            x = if (isRtl) 44f else viewportWidth - 44f
-            y = viewportHeight - 60f
-        }
+        viewportWidth = max(1f, width); viewportHeight = max(1f, height); this.isRtl = isRtl
+        if (reducedMotion) { x = if (isRtl) 44f else viewportWidth - 44f; y = viewportHeight - 60f }
     }
 
     fun updateSettings(
@@ -120,31 +97,37 @@ class GhostCompanionBrain(
         keyboardPeekEnabled: Boolean = this.keyboardPeekEnabled,
         tucked: Boolean = this.tucked,
         ghostHalfHeight: Float = this.ghostHalfHeight,
-        peekOffsetPx: Float = this.peekOffsetPx
+        peekOffsetPx: Float = this.peekOffsetPx,
+        typingPosXFraction: Float? = this.typingPosXFraction,
+        typingPosYFraction: Float? = this.typingPosYFraction,
+        typingClearancePx: Float = this.typingClearancePx
     ) {
-        this.reducedMotion = reducedMotion
-        this.freeRoaming = freeRoaming
-        this.keyboardPeekEnabled = keyboardPeekEnabled
-        this.tucked = tucked
-        this.ghostHalfHeight = max(8f, ghostHalfHeight)
-        this.peekOffsetPx = max(0f, peekOffsetPx)
-        if (!keyboardPeekEnabled && mood == GhostMood.PEEK_KEYBOARD) setMoodInternal(assistantMood ?: GhostMood.CALM)
+        this.reducedMotion = reducedMotion; this.freeRoaming = freeRoaming; this.keyboardPeekEnabled = keyboardPeekEnabled
+        this.tucked = tucked; this.ghostHalfHeight = max(8f, ghostHalfHeight); this.peekOffsetPx = max(0f, peekOffsetPx)
+        this.typingPosXFraction = typingPosXFraction; this.typingPosYFraction = typingPosYFraction
+        this.typingClearancePx = max(0f, typingClearancePx)
+        if (!keyboardPeekEnabled && (mood == GhostMood.PEEK_KEYBOARD || mood == GhostMood.TYPING)) setMoodInternal(resolvedIdleMood())
     }
-
     fun updateObstacles(solid: List<Box>, busy: List<Box>, readable: List<ReadableTextBox> = emptyList()) {
-        this.solid = solid
-        this.busy = busy
-        this.readable = readable
+        this.solid = solid; this.busy = busy; this.readable = readable
     }
-
+    fun notifyUserTyped() {
+        typingActiveUntil = t + TYPING_DECAY_SEC; asleep = false; lastInput = t
+        if (keyboardVisible && keyboardPeekEnabled && !held && activeTrick == null) setMoodInternal(GhostMood.TYPING)
+    }
+    fun setInCall(active: Boolean) {
+        inCall = active
+        if (active && !held && activeTrick == null) { dropReading(); asleep = false; setMoodInternal(GhostMood.ON_CALL) }
+        else if (!active && mood == GhostMood.ON_CALL) setMoodInternal(resolvedIdleMood())
+    }
     fun setKeyboardState(visible: Boolean, keyboardTopY: Float) {
         keyboardVisible = visible
         if (visible && keyboardTopY > 0f) this.keyboardTopY = keyboardTopY
         if (visible && keyboardPeekEnabled && !held && activeTrick == null) {
             dropReading(); asleep = false; lastInput = t
-            setMoodInternal(GhostMood.PEEK_KEYBOARD)
-        } else if (!visible && mood == GhostMood.PEEK_KEYBOARD) {
-            setMoodInternal(assistantMood ?: GhostMood.CALM)
+            setMoodInternal(if (t < typingActiveUntil) GhostMood.TYPING else GhostMood.PEEK_KEYBOARD)
+        } else if (!visible && (mood == GhostMood.PEEK_KEYBOARD || mood == GhostMood.TYPING)) {
+            setMoodInternal(resolvedIdleMood())
         }
     }
 
@@ -160,23 +143,12 @@ class GhostCompanionBrain(
         }
     }
 
-    fun onPointerMove(px: Float, py: Float) {
-        cursorX = px; cursorY = py; cursorAt = t
-        awake()
-    }
-
+    fun onPointerMove(px: Float, py: Float) { cursorX = px; cursorY = py; cursorAt = t; awake() }
     fun awake() {
-        lastInput = t
-        if (!asleep) return
-        asleep = false
+        lastInput = t; if (!asleep) return; asleep = false
         if (!held && activeTrick == null) setMoodInternal(resolvedIdleMood())
     }
-
-    fun newPage() {
-        dropReading(); seenAt.clear()
-        plan = GhostPlan.REST; planEnds = t + 1f
-        awake()
-    }
+    fun newPage() { dropReading(); seenAt.clear(); plan = GhostPlan.REST; planEnds = t + 1f; awake() }
 
     fun onDragStart(px: Float, py: Float) {
         awake(); dropReading()
@@ -195,8 +167,14 @@ class GhostCompanionBrain(
     fun onDragEnd(px: Float, py: Float) {
         x = px.coerceIn(0f, viewportWidth)
         y = py.coerceIn(0f, viewportHeight)
-        restX = (x / viewportWidth).coerceIn(0f, 1f)
-        restY = (y / viewportHeight).coerceIn(0f, 1f)
+        if (keyboardVisible && keyboardPeekEnabled) {
+            typingPosXFraction = (x / viewportWidth).coerceIn(0.05f, 0.95f)
+            typingPosYFraction = (y / viewportHeight).coerceIn(0.08f, 0.90f)
+            pendingEvents += GhostBrainEvent.TypingPositionSaved(typingPosXFraction!!, typingPosYFraction!!)
+        } else {
+            restX = (x / viewportWidth).coerceIn(0f, 1f)
+            restY = (y / viewportHeight).coerceIn(0f, 1f)
+        }
         vx = 0f; vy = 0f; held = false
         plan = GhostPlan.REST; planEnds = t + 3f
         awake()
@@ -239,7 +217,15 @@ class GhostCompanionBrain(
                 setMoodInternal(GhostMood.HAPPY); pendingEvents += GhostBrainEvent.SpeakKey("hover")
             }
             GhostMood.HELD -> { held = true; setMoodInternal(GhostMood.HELD) }
-            GhostMood.CALM -> { assistantMood = null; keyboardVisible = false; settleFromTrick() }
+            GhostMood.CALM -> { assistantMood = null; keyboardVisible = false; inCall = false; typingActiveUntil = -1f; settleFromTrick() }
+            GhostMood.TYPING -> {
+                keyboardVisible = true; keyboardTopY = viewportHeight * 0.6f; activeTrick = null; pendingPopAfterPoof = false
+                held = false; typingActiveUntil = t + TYPING_DECAY_SEC; setMoodInternal(GhostMood.TYPING)
+            }
+            GhostMood.ON_CALL -> {
+                dropReading(); activeTrick = null; pendingPopAfterPoof = false; held = false; inCall = true
+                setMoodInternal(GhostMood.ON_CALL)
+            }
         }
     }
 
@@ -280,10 +266,11 @@ class GhostCompanionBrain(
         }
         t += dt
         advanceTrickTimer()
+        if (mood == GhostMood.TYPING && t >= typingActiveUntil && !held && activeTrick == null) setMoodInternal(resolvedIdleMood())
         val kbdActive = keyboardVisible && keyboardPeekEnabled
-        val canAuto = !asleep && !held && activeTrick != GhostMood.BOO && activeTrick != GhostMood.POOF &&
+        val canAuto = !asleep && !held && !inCall && activeTrick != GhostMood.BOO && activeTrick != GhostMood.POOF &&
             activeTrick != GhostMood.POP && !kbdActive && assistantMood == null
-        if (!asleep && !held && activeTrick == null && !kbdActive && assistantMood == null && t - lastInput > SLEEP_AFTER_SEC) {
+        if (!asleep && !held && !inCall && activeTrick == null && !kbdActive && assistantMood == null && t - lastInput > SLEEP_AFTER_SEC) {
             asleep = true; dropReading(); setMoodInternal(GhostMood.SLEEP)
             pendingEvents += GhostBrainEvent.Sleepy
             pendingEvents += GhostBrainEvent.SpeakKey("sleepy")
@@ -343,7 +330,8 @@ class GhostCompanionBrain(
     }
 
     private fun resolvedIdleMood(): GhostMood = when {
-        keyboardVisible && keyboardPeekEnabled -> GhostMood.PEEK_KEYBOARD
+        keyboardVisible && keyboardPeekEnabled -> if (t < typingActiveUntil) GhostMood.TYPING else GhostMood.PEEK_KEYBOARD
+        inCall -> GhostMood.ON_CALL
         assistantMood != null -> assistantMood!!
         asleep -> GhostMood.SLEEP
         reading != null -> GhostMood.READ
@@ -422,9 +410,19 @@ class GhostCompanionBrain(
 
     private fun goal(): Spot {
         if (keyboardVisible && keyboardPeekEnabled) {
+            val maxY = max(96f, keyboardTopY - ghostHalfHeight - KEYBOARD_GAP_PX)
+            val savedX = typingPosXFraction
+            val savedY = typingPosYFraction
+            if (savedX != null && savedY != null) {
+                return Spot(
+                    (savedX * viewportWidth).coerceIn(ghostHalfHeight, max(ghostHalfHeight, viewportWidth - ghostHalfHeight)),
+                    (savedY * viewportHeight).coerceIn(min(96f, maxY), maxY)
+                )
+            }
             val dockX = if (isRtl) peekOffsetPx else viewportWidth - peekOffsetPx
-            val maxY = max(96f, keyboardTopY - ghostHalfHeight)
-            return Spot(dockX, (keyboardTopY - ghostHalfHeight - KEYBOARD_GAP_PX).coerceIn(min(96f, maxY), maxY))
+            val defaultY = min(viewportHeight * 0.36f, keyboardTopY - ghostHalfHeight - typingClearancePx)
+                .coerceIn(min(96f, maxY), maxY)
+            return Spot(dockX, defaultY)
         }
         val target = place()
         return if (!peek) target else Spot(if (target.x < viewportWidth * 0.5f) 2f else viewportWidth - 2f, target.y)

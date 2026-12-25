@@ -4,7 +4,6 @@ import android.accessibilityservice.AccessibilityService
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Rect
-import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -25,6 +24,7 @@ import com.ghostassist.app.companion.input.InputIntentResolver
 import com.ghostassist.app.companion.input.InputUndoBuffer
 import com.ghostassist.app.data.CommandRepository
 import com.ghostassist.app.data.SettingsRepository
+import com.ghostassist.app.data.VoiceActionRepository
 import com.ghostassist.app.domain.CircleSearchAction
 import com.ghostassist.app.domain.GhostMood
 import com.ghostassist.app.domain.InputIntent
@@ -51,9 +51,12 @@ class GhostAccessibilityService : AccessibilityService(), GhostOverlayWindowMana
 
     private lateinit var settingsRepo: SettingsRepository
     private lateinit var commandRepo: CommandRepository
+    private lateinit var voiceActionRepo: VoiceActionRepository
     private lateinit var coordinator: ScreenSummarizeCoordinator
     private lateinit var brain: GhostCompanionBrain
     private lateinit var overlayManager: GhostOverlayWindowManager
+    private lateinit var voiceController: GhostOverlayVoiceController
+    private var callMonitor: GhostCallMonitor? = null
 
     @Volatile
     private var isInternalUpdating = false
@@ -67,24 +70,23 @@ class GhostAccessibilityService : AccessibilityService(), GhostOverlayWindowMana
         try {
             settingsRepo = SettingsRepository.getInstance(this)
             commandRepo = CommandRepository.getInstance(this)
+            voiceActionRepo = VoiceActionRepository.getInstance(this)
             coordinator = ScreenSummarizeCoordinator(this)
             val dm = resources.displayMetrics
             val isRtl = resources.configuration.layoutDirection == View.LAYOUT_DIRECTION_RTL
-            brain = GhostCompanionBrain(
-                dm.widthPixels.toFloat(), dm.heightPixels.toFloat(),
-                isRtl, settingsRepo.current.ghostPet.reducedMotion
-            )
+            brain = GhostCompanionBrain(dm.widthPixels.toFloat(), dm.heightPixels.toFloat(), isRtl, settingsRepo.current.ghostPet.reducedMotion)
             overlayManager = GhostOverlayWindowManager(this, brain, this)
+            voiceController = GhostOverlayVoiceController(this, settingsRepo, coordinator, overlayManager, scope, ::extractScreenText)
+            callMonitor = GhostCallMonitor(this).also { m -> m.start { if (::brain.isInitialized) brain.setInCall(it) } }
             scope.launch {
-                try {
-                    settingsRepo.load(); commandRepo.load()
-                } catch (t: Throwable) {
-                    AppLogger.e(TAG, "Failed loading repos on service connect: ${t.message}", t)
-                }
+                try { settingsRepo.load(); commandRepo.load(); voiceActionRepo.load() }
+                catch (t: Throwable) { AppLogger.e(TAG, "Failed loading repos on service connect: ${t.message}", t) }
             }
             scope.launch {
                 settingsRepo.settings.collectLatest { s ->
                     overlayManager.applySettings(s.ghostPet, s.themeMode)
+                    if (s.ghostPet.overlayEnabled && s.ghostPet.tucked) GhostTuckNotificationHelper.show(this@GhostAccessibilityService)
+                    else GhostTuckNotificationHelper.cancel(this@GhostAccessibilityService)
                 }
             }
             AppLogger.i(TAG, "GhostAccessibilityService connected")
@@ -97,9 +99,10 @@ class GhostAccessibilityService : AccessibilityService(), GhostOverlayWindowMana
         if (event == null || !::overlayManager.isInitialized) return
         try {
             when (event.eventType) {
-                AccessibilityEvent.TYPE_VIEW_TEXT_CHANGED -> if (!isInternalUpdating) {
+                AccessibilityEvent.TYPE_VIEW_TEXT_CHANGED -> if (!isInternalUpdating && !event.isPassword) {
                     val text = event.text.joinToString("")
                     if (text.isNotEmpty() && event.packageName?.toString() != packageName) {
+                        brain.notifyUserTyped()
                         lastFocusedText = text
                         refreshActiveIntent(text)
                     }
@@ -128,38 +131,40 @@ class GhostAccessibilityService : AccessibilityService(), GhostOverlayWindowMana
         }
     }
 
-    override fun onInterrupt() {
-        AppLogger.w(TAG, "GhostAccessibilityService interrupted")
-    }
+    override fun onInterrupt() { AppLogger.w(TAG, "GhostAccessibilityService interrupted") }
 
     override fun onDestroy() {
-        try {
-            if (::overlayManager.isInitialized) overlayManager.detach()
-        } catch (t: Throwable) {
-            AppLogger.e(TAG, "Error detaching overlay on destroy: ${t.message}", t)
-        }
+        callMonitor?.stop(); callMonitor = null
+        if (::voiceController.isInitialized) voiceController.destroy()
+        try { if (::overlayManager.isInitialized) overlayManager.detach() }
+        catch (t: Throwable) { AppLogger.e(TAG, "Error detaching overlay on destroy: ${t.message}", t) }
+        GhostTuckNotificationHelper.cancel(this)
         scope.cancel()
         if (instance === this) instance = null
         super.onDestroy()
     }
 
+    fun untuckNow() = mainHandler.post {
+        try {
+            if (::overlayManager.isInitialized && ::settingsRepo.isInitialized) {
+                overlayManager.applySettings(settingsRepo.current.ghostPet.copy(tucked = false), settingsRepo.current.themeMode)
+            }
+            GhostTuckNotificationHelper.cancel(this)
+        } catch (t: Throwable) { AppLogger.e(TAG, "Failed untucking Ghost overlay: ${t.message}", t) }
+    }
+
     private fun refreshActiveIntent(text: String) {
         activeIntent = InputIntentResolver.resolve(text, commandRepo.current)
         val (kbdVisible, kbdTop) = detectKeyboardWindow()
-        overlayManager.updateKeyboardState(
-            kbdVisible, kbdTop, InputIntentResolver.displayBadge(activeIntent), undoBuffer.canUndo
-        )
+        overlayManager.updateKeyboardState(kbdVisible, kbdTop, InputIntentResolver.displayBadge(activeIntent), undoBuffer.canUndo)
     }
 
     private fun detectKeyboardWindow(): Pair<Boolean, Float> = try {
-        val ime = windows?.firstOrNull { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD }
-            ?: return false to 0f
-        val rect = Rect()
-        ime.getBoundsInScreen(rect)
+        val ime = windows?.firstOrNull { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD } ?: return false to 0f
+        val rect = Rect().also(ime::getBoundsInScreen)
         (rect.height() > 120) to rect.top.toFloat()
     } catch (t: Throwable) {
-        AppLogger.w(TAG, "Failed inspecting IME window: ${t.message}", t)
-        false to 0f
+        AppLogger.w(TAG, "Failed inspecting IME window: ${t.message}", t); false to 0f
     }
 
     private fun scanWindowsAndObstacles() {
@@ -207,17 +212,21 @@ class GhostAccessibilityService : AccessibilityService(), GhostOverlayWindowMana
         }
     }
 
+    override fun isSpeakingOrListening(): Boolean = ::voiceController.isInitialized && voiceController.isActiveSpeechOrListening
+    override fun onStopSpeakingOrListening() { if (::voiceController.isInitialized) voiceController.stopSpeakingOrListening() }
+    override fun onGhostLongPressVoice() { if (::voiceController.isInitialized) voiceController.startVoiceListening() }
+
     override fun onSummarizeScreen() {
         val screenText = extractScreenText()
-        overlayManager.showAskCard(getString(R.string.overlay_summarize_screen), showInput = false, loading = true)
+        val title = getString(R.string.overlay_summarize_screen)
+        if (!voiceController.isPhononActive()) overlayManager.showAskCard(title, showInput = false, loading = true)
         overlayManager.setBusy(true, GhostMood.THINKING)
         captureCleanScreenshot { bitmap ->
             val jpeg = if (settingsRepo.current.screenAssistVisionEnabled) bitmapToJpeg(bitmap) else null
             bitmap?.let { if (!it.isRecycled) it.recycle() }
             scope.launch {
                 val res = coordinator.summarizeScreen(screenText, jpeg, settingsRepo.current.language.tag)
-                overlayManager.setBusy(false)
-                overlayManager.updateAskCard(false, res.outputText.takeIf { res.success }, res.errorMessage.takeIf { !res.success })
+                voiceController.deliverReply(title, res)
             }
         }
     }
@@ -229,12 +238,12 @@ class GhostAccessibilityService : AccessibilityService(), GhostOverlayWindowMana
 
     override fun onAskGhostSubmit(question: String) {
         val screenText = extractScreenText()
-        overlayManager.updateAskCard(loading = true, showInput = false)
+        val title = getString(R.string.app_name)
+        if (!voiceController.isPhononActive()) overlayManager.updateAskCard(loading = true, showInput = false)
         overlayManager.setBusy(true, GhostMood.THINKING)
         scope.launch {
             val res = coordinator.askGhost(question, screenContext = screenText)
-            overlayManager.setBusy(false)
-            overlayManager.updateAskCard(false, res.outputText.takeIf { res.success }, res.errorMessage.takeIf { !res.success })
+            voiceController.deliverReply(title, res)
         }
     }
 
@@ -290,12 +299,14 @@ class GhostAccessibilityService : AccessibilityService(), GhostOverlayWindowMana
         }
     }
 
-    override fun onCopyText(text: String) {
-        ClipboardHelper.copyText(this, text, showToast = true, toastMessage = getString(R.string.logs_copied))
-    }
+    override fun onCopyText(text: String) { ClipboardHelper.copyText(this, text, showToast = true, toastMessage = getString(R.string.logs_copied)) }
+    override fun onTuckChanged(tucked: Boolean) { scope.launch { settingsRepo.updateGhostPet { it.copy(tucked = tucked) } } }
 
-    override fun onTuckChanged(tucked: Boolean) {
-        scope.launch { settingsRepo.updateGhostPet { it.copy(tucked = tucked, overlayEnabled = !tucked) } }
+    override fun onTypingPositionChanged(xFraction: Float, yFraction: Float) {
+        scope.launch {
+            try { settingsRepo.updateGhostPet { it.copy(typingPosXFraction = xFraction, typingPosYFraction = yFraction) } }
+            catch (t: Throwable) { AppLogger.e(TAG, "Failed saving typing position: ${t.message}", t) }
+        }
     }
 
     override fun onCircleSearchAction(action: CircleSearchAction, selection: CircleSearchSelection) {
@@ -306,24 +317,20 @@ class GhostAccessibilityService : AccessibilityService(), GhostOverlayWindowMana
                 overlayManager.dismissCircleSearch()
             }
             CircleSearchAction.WEB_SEARCH -> {
-                try {
-                    val q = Uri.encode(selection.extractedText.ifBlank { "search" })
-                    startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://www.google.com/search?q=$q"))
-                        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-                } catch (t: Throwable) {
-                    AppLogger.e(TAG, "Failed launching web search: ${t.message}", t)
-                }
+                val cropBytes = selection.croppedJpegBytes?.copyOf()
+                val fallbackText = selection.extractedText
                 overlayManager.dismissCircleSearch()
+                CircleSearchLensLauncher.launch(this, cropBytes, fallbackText)
             }
-            CircleSearchAction.TRANSLATE, CircleSearchAction.ASK_GHOST -> {
+            CircleSearchAction.ASK_GHOST -> {
+                val ctx = PendingCircleContext(selection.extractedText, selection.croppedJpegBytes?.copyOf())
+                overlayManager.dismissCircleSearch()
+                if (::voiceController.isInitialized) voiceController.startVoiceListening(ctx)
+            }
+            CircleSearchAction.TRANSLATE -> {
                 overlayManager.updateCircleSearchResult(busy = true)
                 scope.launch {
-                    val res = if (action == CircleSearchAction.TRANSLATE) {
-                        coordinator.translateText(selection.extractedText)
-                    } else {
-                        coordinator.askGhost("Explain or answer about this selected region.",
-                            selection.extractedText, selection.croppedJpegBytes)
-                    }
+                    val res = coordinator.translateText(selection.extractedText)
                     overlayManager.updateCircleSearchResult(
                         false, res.outputText.takeIf { res.success }, res.errorMessage.takeIf { !res.success }
                     )

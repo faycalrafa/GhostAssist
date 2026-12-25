@@ -17,12 +17,15 @@
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
-    <!-- Floating Overlay, Voice & Updates -->
+    <!-- Floating Overlay, Voice, Optional Phone/Contacts & Updates -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.CALL_PHONE" />
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <uses-feature android:name="android.hardware.telephony" android:required="false" />
 
-    <!-- Queries for Browser Intents & TTS -->
+    <!-- Queries for Browser Intents, Lens, Companion TTS & Chrome -->
     <queries>
         <intent>
             <action android:name="android.intent.action.MAIN" />
@@ -36,6 +39,13 @@
             <action android:name="android.intent.action.VIEW" />
             <data android:scheme="http" />
         </intent>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+        <package android:name="com.novelarrow.phonon" />
+        <package android:name="com.google.ar.lens" />
+        <package android:name="com.google.android.googlequicksearchbox" />
+        <package android:name="com.android.chrome" />
     </queries>
 
     <application
@@ -124,6 +134,11 @@
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Executing isolated single-task ICM Factory subagent slices." />
         </service>
+
+        <!-- Tap-to-return receiver for the tucked Ghost notification -->
+        <receiver
+            android:name=".companion.overlay.GhostUntuckReceiver"
+            android:exported="false" />
 
         <!-- Offline Wake-Word Detection Service (Sherpa-ONNX KWS) -->
         <service

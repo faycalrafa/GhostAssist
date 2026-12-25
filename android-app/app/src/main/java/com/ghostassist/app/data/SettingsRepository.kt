@@ -91,6 +91,15 @@ class SettingsRepository(baseDir: File) {
     suspend fun setScreenAssistVisionEnabled(enabled: Boolean): AppSettings =
         update { it.copy(screenAssistVisionEnabled = enabled) }
 
+    suspend fun setOnboardingCompleted(completed: Boolean): AppSettings =
+        update { it.copy(hasCompletedOnboarding = completed) }
+
+    suspend fun setTtsEnginePackage(packageName: String?): AppSettings =
+        update { it.copy(ttsEnginePackage = packageName?.trim()?.takeIf { v -> v.isNotEmpty() }) }
+
+    suspend fun setTtsSpeechRate(rate: Float): AppSettings =
+        update { it.copy(ttsSpeechRate = rate.coerceIn(0.5f, 2.0f)) }
+
     /**
      * Switches the active Cloud API preset without modifying any preset's stored API key.
      */
@@ -176,11 +185,19 @@ class SettingsRepository(baseDir: File) {
         } else {
             safePresets.first().id
         }
+        val pet = settings.ghostPet
+        val clampedPet = pet.copy(
+            typingPosXFraction = pet.typingPosXFraction?.coerceIn(0.05f, 0.95f),
+            typingPosYFraction = pet.typingPosYFraction?.coerceIn(0.08f, 0.90f)
+        )
         return settings.copy(
+            ghostPet = clampedPet,
             apiPresets = safePresets,
             activePresetId = safeActiveId,
             contextWindowTokens = settings.contextWindowTokens.coerceAtLeast(512),
-            localServerPort = settings.localServerPort.coerceIn(1024, 65535)
+            localServerPort = settings.localServerPort.coerceIn(1024, 65535),
+            ttsEnginePackage = settings.ttsEnginePackage?.trim()?.takeIf { it.isNotEmpty() },
+            ttsSpeechRate = settings.ttsSpeechRate.coerceIn(0.5f, 2.0f)
         )
     }
 

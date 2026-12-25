@@ -5,6 +5,7 @@ import android.content.Context
 import android.graphics.PixelFormat
 import android.os.Build
 import android.view.Gravity
+import android.view.MotionEvent
 import android.view.WindowManager
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.ComposeView
@@ -16,7 +17,7 @@ import com.ghostassist.app.util.AppLogger
  */
 internal class OverlayWindowLayoutHelper(
     private val service: AccessibilityService,
-    private val lifecycleOwner: ServiceLifecycleOwner
+    private val lifecycleProvider: () -> ServiceLifecycleOwner?
 ) {
     val windowManager: WindowManager =
         service.getSystemService(Context.WINDOW_SERVICE) as WindowManager
@@ -50,11 +51,28 @@ internal class OverlayWindowLayoutHelper(
         }
     }
 
+    fun dismissablePopupParams(width: Int, height: Int, focusable: Boolean): WindowManager.LayoutParams =
+        baseParams(width, height, focusable).apply {
+            flags = flags or WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH
+        }
+
     fun makeComposeView(content: @Composable () -> Unit): ComposeView =
         ComposeView(service).apply {
-            lifecycleOwner.attachTo(this)
+            lifecycleProvider()?.attachTo(this)
             setContent(content)
         }
+
+    fun makeDismissableComposeView(
+        onOutsideTouch: () -> Unit,
+        content: @Composable () -> Unit
+    ): ComposeView = makeComposeView(content).apply {
+        setOnTouchListener { _, event ->
+            if (event.actionMasked == MotionEvent.ACTION_OUTSIDE) {
+                onOutsideTouch()
+            }
+            false
+        }
+    }
 
     fun isInsideTuckZone(x: Float, y: Float): Boolean {
         val h = service.resources.displayMetrics.heightPixels.toFloat()

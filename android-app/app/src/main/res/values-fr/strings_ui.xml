@@ -66,7 +66,7 @@
     <string name="settings_system_permissions_desc">Accessibilité, superposition, notifications, batterie et micro</string>
     <string name="settings_system_logs_desc">Diagnostics en direct, filtres et export</string>
     <string name="settings_system_about_desc">Version et mises à jour GitHub</string>
-    <string name="settings_system_changelog_desc">Nouveautés de la v1.0.0</string>
+    <string name="settings_system_changelog_desc">Nouveautés de la v1.1.0</string>
     <string name="settings_apply_port">Appliquer</string>
 
     <!-- Permissions extras -->

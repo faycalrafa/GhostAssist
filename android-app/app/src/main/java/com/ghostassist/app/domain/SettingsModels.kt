@@ -31,7 +31,10 @@ data class AppSettings(
     val localServerEnabled: Boolean = false,
     val localServerPort: Int = 8080,
     val wakeWordEnabled: Boolean = false,
-    val screenAssistVisionEnabled: Boolean = true
+    val screenAssistVisionEnabled: Boolean = true,
+    val hasCompletedOnboarding: Boolean = false,
+    val ttsEnginePackage: String? = null,
+    val ttsSpeechRate: Float = 1.0f
 )
 
 fun defaultApiPresets(): List<ApiPreset> = listOf(

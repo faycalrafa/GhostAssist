@@ -381,6 +381,13 @@ fun SettingsScreen(
             }
 
             item {
+                PhononTtsCard(
+                    settings = settings,
+                    settingsRepository = settingsRepository
+                )
+            }
+
+            item {
                 ObsidianSectionHeader(title = stringResource(R.string.settings_system_section))
             }
             item {

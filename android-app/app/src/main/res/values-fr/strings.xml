@@ -292,6 +292,9 @@
     <string name="about_up_to_date">Vous disposez de la dernière version.</string>
     <string name="about_update_failed">Échec de la vérification</string>
     <string name="changelog_title">Notes de version</string>
+    <string name="changelog_v110_heading">1.1.0 — Voix, Phonon TTS &amp; refonte du fantôme</string>
+    <string name="changelog_v110_body">TTS Phonon Voices, Actions vocales programmables, écoute vocale sur appui long, nouvelles humeurs TYPING et ON_CALL avec tonnerre, correctifs de cycle de vie et clavier, onboarding initial et refonte Entourer pour rechercher (Lens &amp; voix).</string>
+    <string name="changelog_v110_details">• TTS Phonon Voices (PhononEngineManager, GhostTtsManager, carte Paramètres) avec détection EN/FR/AR et découpage par phrase.\n• Actions vocales programmables (CRUD, sélecteur d’app, exécuteur) et écoute vocale par appui long sur le fantôme.\n• Nouvelles humeurs TYPING (mini-clavier) et ON_CALL (téléphone), bruit de tonnerre sur BOO et bac à sable Playground.\n• Cycle de vie de superposition corrigé, notification de masquage, zone agrandie, position clavier mémorisée, badge :cmd au-dessus et fermeture au clic extérieur.\n• Couche fantôme interne retirée ; onboarding au premier démarrage avec superposition activée par défaut.\n• Refonte d’Entourer pour rechercher : partage Google Lens, questions vocales et réponse Phonon silencieuse.</string>
     <string name="changelog_v100_heading">1.0.0 — Refonte complète GhostAssist</string>
     <string name="changelog_v100_body">Thème Linear/Obsidian sombre &amp; clair avec parité EN/FR/AR RTL, compagnon fantôme vivant avec physique et tours complets, moteur clavier :cmd (:fix non-exécutant, :fr, réponses intégrées, Annuler), Entourer ou Rechercher, hub LLM multi-moteur à sessions isolées et moteur d’usines ICM sur l’appareil.</string>
 </resources>

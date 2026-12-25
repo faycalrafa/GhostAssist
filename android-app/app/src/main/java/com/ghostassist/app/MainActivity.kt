@@ -22,13 +22,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import com.ghostassist.app.companion.InAppGhostLayer
 import com.ghostassist.app.data.AtomicJsonStore
 import com.ghostassist.app.data.SettingsRepository
 import com.ghostassist.app.domain.AppLanguage
 import com.ghostassist.app.domain.AppSettings
-import com.ghostassist.app.domain.GhostMood
-import com.ghostassist.app.domain.RunStatus
 import com.ghostassist.app.icm.FactoryRepository
 import com.ghostassist.app.icm.runtime.IcmRunnerForegroundService
 import com.ghostassist.app.theme.GhostAssistTheme
@@ -37,6 +34,7 @@ import com.ghostassist.app.ui.common.applyLocale
 import com.ghostassist.app.ui.navigation.AppNavHost
 import com.ghostassist.app.ui.navigation.AppScreen
 import com.ghostassist.app.ui.navigation.GhostAssistDrawer
+import com.ghostassist.app.ui.onboarding.FirstBootOnboardingScreen
 import com.ghostassist.app.util.AppLogger
 import com.ghostassist.app.util.PermissionUtils
 import kotlinx.coroutines.launch
@@ -66,6 +64,7 @@ class MainActivity : ComponentActivity() {
 
             var currentScreen by rememberSaveable { mutableStateOf(AppScreen.FACTORIES) }
             var selectedFactorySlug by rememberSaveable { mutableStateOf<String?>(null) }
+            var settingsLoaded by remember { mutableStateOf(false) }
 
             val tick by resumeTick
             val canDrawOverlays = remember(tick) { PermissionUtils.canDrawOverlays(appContext) }
@@ -79,6 +78,8 @@ class MainActivity : ComponentActivity() {
                     factoryRepository.initializeIfEmpty()
                 } catch (t: Throwable) {
                     AppLogger.e(TAG, "Failed initializing MainActivity state: ${t.message}", t)
+                } finally {
+                    settingsLoaded = true
                 }
             }
 
@@ -95,78 +96,66 @@ class MainActivity : ComponentActivity() {
             }
 
             GhostAssistTheme(themeMode = settings.themeMode) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .background(MaterialTheme.colorScheme.background)
-                ) {
-                    ModalNavigationDrawer(
-                        drawerState = drawerState,
-                        drawerContent = {
-                            GhostAssistDrawer(
-                                currentScreen = currentScreen,
-                                runnerState = runnerState,
-                                onSelectScreen = { target ->
-                                    currentScreen = target
-                                    scope.launch { drawerState.close() }
-                                }
-                            )
-                        }
-                    ) {
-                        AppNavHost(
-                            currentScreen = currentScreen,
-                            selectedFactorySlug = selectedFactorySlug,
-                            factoryRepository = factoryRepository,
-                            runnerState = runnerState,
-                            canDrawOverlays = canDrawOverlays,
-                            isAccessibilityEnabled = isAccessibilityEnabled,
-                            onOpenDrawer = { scope.launch { drawerState.open() } },
-                            onNavigate = { target -> currentScreen = target },
-                            onOpenStudio = { slug ->
-                                selectedFactorySlug = slug
-                                currentScreen = AppScreen.FACTORY_STUDIO
-                            },
-                            onStartRun = { slug, requestText, gatePolicy ->
-                                IcmRunnerForegroundService.startRun(
-                                    context = appContext,
-                                    factorySlug = slug,
-                                    requestText = requestText,
-                                    gatePolicy = gatePolicy
-                                )
-                                currentScreen = AppScreen.RUN_INSPECTOR
-                            }
-                        )
-                    }
-
-                    val ghostMoodOverride = when {
-                        runnerState.isRunning -> GhostMood.WORKING
-                        runnerState.status == RunStatus.AWAITING_GATE -> GhostMood.HAPPY
-                        else -> null
-                    }
-                    InAppGhostLayer(
-                        settings = settings.ghostPet,
-                        overrideMood = ghostMoodOverride,
-                        workProgress = runnerState.progress,
-                        activeSection = currentScreen.sectionKey,
-                        onToggleQuiet = {
+                if (settingsLoaded && !settings.hasCompletedOnboarding) {
+                    FirstBootOnboardingScreen(
+                        initialOverlayEnabled = settings.ghostPet.overlayEnabled,
+                        onComplete = { enableCompanion ->
                             scope.launch {
                                 try {
-                                    settingsRepository.updateGhostPet { it.copy(quietMode = !it.quietMode) }
+                                    settingsRepository.updateGhostPet {
+                                        it.copy(overlayEnabled = enableCompanion, tucked = false)
+                                    }
+                                    settingsRepository.setOnboardingCompleted(true)
                                 } catch (t: Throwable) {
-                                    AppLogger.e(TAG, "Failed toggling Ghost quiet mode: ${t.message}", t)
-                                }
-                            }
-                        },
-                        onTuck = {
-                            scope.launch {
-                                try {
-                                    settingsRepository.updateGhostPet { it.copy(tucked = true) }
-                                } catch (t: Throwable) {
-                                    AppLogger.e(TAG, "Failed tucking Ghost: ${t.message}", t)
+                                    AppLogger.e(TAG, "Failed completing onboarding: ${t.message}", t)
                                 }
                             }
                         }
                     )
+                } else {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(MaterialTheme.colorScheme.background)
+                    ) {
+                        ModalNavigationDrawer(
+                            drawerState = drawerState,
+                            drawerContent = {
+                                GhostAssistDrawer(
+                                    currentScreen = currentScreen,
+                                    runnerState = runnerState,
+                                    onSelectScreen = { target ->
+                                        currentScreen = target
+                                        scope.launch { drawerState.close() }
+                                    }
+                                )
+                            }
+                        ) {
+                            AppNavHost(
+                                currentScreen = currentScreen,
+                                selectedFactorySlug = selectedFactorySlug,
+                                factoryRepository = factoryRepository,
+                                runnerState = runnerState,
+                                canDrawOverlays = canDrawOverlays,
+                                isAccessibilityEnabled = isAccessibilityEnabled,
+                                onOpenDrawer = { scope.launch { drawerState.open() } },
+                                onNavigate = { target -> currentScreen = target },
+                                onOpenStudio = { slug ->
+                                    selectedFactorySlug = slug
+                                    currentScreen = AppScreen.FACTORY_STUDIO
+                                },
+                                onStartRun = { slug, requestText, gatePolicy ->
+                                    IcmRunnerForegroundService.startRun(
+                                        context = appContext,
+                                        factorySlug = slug,
+                                        requestText = requestText,
+                                        gatePolicy = gatePolicy
+                                    )
+                                    currentScreen = AppScreen.RUN_INSPECTOR
+                                }
+                            )
+                        }
+                    }
                 }
             }
         }

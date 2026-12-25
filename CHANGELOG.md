@@ -4,6 +4,40 @@ All notable changes to **GhostAssist** are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.1.0] - 2026-12-25
+
+Ghost Companion overhaul, Phonon Voices TTS, programmable Voice Actions, long-press voice listening, and Circle-to-Search Lens/Voice Q&A (`com.ghostassist.app`, `versionCode = 2`).
+
+### Added
+- **Phonon Voices Companion TTS (`voice/`, `ui/settings/`)**:
+  - Added `PhononEngineManager`, `GhostTtsManager`, and `PhononTtsCard` in Settings with release parsing, state resolution, EN/FR/AR locale detection, and sentence-boundary speech chunking.
+- **Programmable Voice Actions (`domain/`, `data/`, `voice/`, `ui/voice/`)**:
+  - Added `VoiceActionModels`, `VoiceActionRepository`, `VoiceActionExecutor`, `VoiceActionsViewModel`, `VoiceActionsScreen`, `InstalledAppPickerDialog`, `VoiceActionEditorDialog`, and navigation drawer route (`AppScreen`, `AppNavHost`).
+  - Supports longest-keyword matching, spoken tail capture, punctuation/disabled filtering, CRUD, and default reset.
+- **Long-Press Voice Listening & STT Pipeline (`voice/`, `companion/overlay/`)**:
+  - Added `GhostSpeechRecognizer` and `GhostOverlayVoiceController` wired to the Ghost overlay and Phonon reply routing.
+- **New Ghost Moods, Props, Thunder SFX & Sandbox (`companion/`, `ui/ghost/`, `res/raw/`)**:
+  - Added `GhostMood.TYPING` (mini-keyboard prop, decays back to keyboard peek) and `GhostMood.ON_CALL` (phone prop driven by `GhostCallMonitor`).
+  - Added synthesized thunder sound effect (`res/raw/sfx_thunder.wav`, `GhostSoundEffects`) triggered on the `BOO` trick.
+  - Added `GhostVectorProps` and `GhostSandboxCard` inside `GhostPlaygroundScreen`.
+- **Overlay Tuck Notification, Outside-Tap Popups & First-Boot Onboarding (`companion/overlay/`, `ui/onboarding/`)**:
+  - Added `GhostTuckNotificationHelper`, `GhostUntuckReceiver`, `GhostSecondaryWindows`, and `FirstBootOnboardingScreen` (with default overlay ON and updated `SetupPermissionsScreen`).
+- **Google Lens Share Launcher & Tests (`companion/overlay/`, `res/values*/`, `test/`)**:
+  - Added `CircleSearchLensLauncher` with encoded fallback search URL.
+  - Added `strings_voice_tts.xml` with 100% EN/FR/AR parity and unit tests (`VoiceActionMatcherUnitTest`, `OverlayLifecycleUnitTest`, `PhononAndTtsUnitTest`).
+
+### Changed
+- **Overlay Re-Attach Lifecycle & Keyboard UX**:
+  - Fixed overlay re-attach lifecycle (`ServiceLifecycleOwner`, `OverlayWindowLayoutHelper`, `GhostOverlayWindowManager`, `GhostAccessibilityService`) so tuck/untuck preserves `overlayEnabled`.
+  - Enlarged Ghost display box, added typing position memory, moved `:cmd` badge above Ghost, and added outside-tap popup dismissal (`GhostBrainTypes`, `GhostCompanionBrain`, `GhostVectorCanvas`, `GhostOverlayMenuCard`, `GhostKeyboardPeekChip`).
+- **Circle-to-Search Overhaul**:
+  - Updated `CircleSearchOverlay` with Google Lens share, Voice Q&A routed via `GhostOverlayVoiceController`, and silent Phonon TTS replies.
+- **Documentation Sync**:
+  - Updated `android-app/CONTEXT.md` and `icm/docs/features.md` to reflect new packages and features.
+
+### Removed
+- Removed the in-app Ghost overlay layer (`InAppGhostLayer.kt` and `GhostSpeechBubble.kt`) in favor of the system-wide accessibility overlay.
+
 ## [1.0.0] - 2026-12-25
 
 Complete clean-slate rebuild of TextMorph as **GhostAssist** (`com.ghostassist.app`, `versionCode = 1`).

@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tuck notification -->
+    <string name="ghost_tucked_channel_name">Tucked Ghost Companion</string>
+    <string name="ghost_tucked_notif_title">Ghost is tucked away</string>
+    <string name="ghost_tucked_notif_text">Tap to bring Ghost back on screen.</string>
+    <string name="ghost_untuck_action">Bring Ghost back</string>
+
+    <!-- New moods & SFX -->
+    <string name="ghost_mood_typing">Typing</string>
+    <string name="ghost_mood_on_call">On call</string>
+    <string name="ghost_toggle_sfx">Sound effects</string>
+
+    <!-- First-boot onboarding -->
+    <string name="onboarding_title">Meet your Ghost Companion</string>
+    <string name="onboarding_subtitle">Float on top of any app for quick voice actions, screen help, and quiet replies.</string>
+    <string name="onboarding_enable_companion">Enable Ghost Companion</string>
+    <string name="onboarding_enable_companion_desc">Show the floating Ghost overlay across apps. You can tuck it anytime.</string>
+    <string name="onboarding_continue">Continue</string>
+    <string name="onboarding_skip">Skip for now</string>
+
+    <!-- Optional phone & contacts permissions -->
+    <string name="perm_call_phone_title">Direct phone calls</string>
+    <string name="perm_call_phone_desc">Optional. Lets voice actions place calls without an extra tap.</string>
+    <string name="perm_contacts_title">Contacts access</string>
+    <string name="perm_contacts_desc">Optional. Pick contacts for call and email voice actions.</string>
+
+    <!-- Phonon Voices companion TTS -->
+    <string name="phonon_section_title">Phonon Voices (TTS)</string>
+    <string name="phonon_note">High-quality offline voices via the Phonon companion app for silent read-aloud replies.</string>
+    <string name="phonon_get">Get Phonon Voices</string>
+    <string name="phonon_get_size">Get Phonon Voices (%1$s)</string>
+    <string name="phonon_update">Update Phonon Voices</string>
+    <string name="phonon_use">Use Phonon Voices</string>
+    <string name="phonon_active">Phonon Voices active</string>
+    <string name="phonon_disable">Disable Phonon Voices</string>
+    <string name="phonon_manage_voices">Manage voices</string>
+    <string name="phonon_test_voice">Test voice</string>
+    <string name="phonon_speech_rate">Speech rate</string>
+    <string name="phonon_silent_mode_hint">Answers are read aloud silently without cluttering the screen.</string>
+    <string name="phonon_download_failed">Failed to download Phonon Voices.</string>
+    <string name="phonon_checksum_failed">Downloaded Phonon APK failed checksum verification.</string>
+    <string name="phonon_unavailable">Phonon Voices release is currently unavailable.</string>
+    <string name="phonon_install_failed">Could not start Phonon Voices installer.</string>
+
+    <!-- Voice Actions -->
+    <string name="nav_voice_actions">Voice Actions</string>
+    <string name="voice_actions_title">Voice Actions</string>
+    <string name="voice_actions_subtitle">Map spoken keywords to calls, emails, apps, searches, or Ghost prompts.</string>
+    <string name="voice_actions_add">Add voice action</string>
+    <string name="voice_actions_empty">No voice actions yet. Add a keyword rule to get started.</string>
+    <string name="voice_actions_reset">Reset defaults</string>
+    <string name="voice_actions_test">Test rule</string>
+    <string name="voice_action_keyword">Trigger keyword</string>
+    <string name="voice_action_label">Display label</string>
+    <string name="voice_action_type">Action type</string>
+    <string name="voice_action_target">Target</string>
+    <string name="voice_action_pick_contact">Pick contact</string>
+    <string name="voice_action_pick_app">Pick app</string>
+    <string name="voice_action_email_subject">Email subject</string>
+    <string name="voice_action_email_body">Email body</string>
+    <string name="voice_action_type_call">Call contact</string>
+    <string name="voice_action_type_email">Send email</string>
+    <string name="voice_action_type_app">Open app</string>
+    <string name="voice_action_type_chrome">Search Chrome</string>
+    <string name="voice_action_type_url">Open URL</string>
+    <string name="voice_action_type_ask">Ask Ghost</string>
+    <string name="voice_action_delete_confirm">Delete this voice action?</string>
+    <string name="voice_listening_hint">Listening…</string>
+    <string name="voice_mic_permission_needed">Microphone permission is needed for voice actions.</string>
+    <string name="voice_no_match">No matching voice action found.</string>
+    <string name="voice_error_generic">Could not run voice action.</string>
+    <string name="voice_executed_fmt">Executed: %1$s</string>
+    <string name="voice_app_picker_title">Choose an app</string>
+    <string name="voice_app_picker_search">Search apps</string>
+
+    <!-- Circle-to-Search Lens & Voice -->
+    <string name="circle_action_lens">Google Lens</string>
+    <string name="circle_action_ask_voice">Ask by voice</string>
+    <string name="circle_lens_unavailable">Google Lens is not available on this device.</string>
+</resources>

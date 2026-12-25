@@ -126,6 +126,26 @@ object PermissionUtils {
         false
     }
 
+    fun hasCallPhonePermission(context: Context): Boolean = try {
+        ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.CALL_PHONE
+        ) == PackageManager.PERMISSION_GRANTED
+    } catch (t: Throwable) {
+        AppLogger.e(TAG, "Error checking call phone permission: ${t.message}", t)
+        false
+    }
+
+    fun hasReadContactsPermission(context: Context): Boolean = try {
+        ContextCompat.checkSelfPermission(
+            context,
+            Manifest.permission.READ_CONTACTS
+        ) == PackageManager.PERMISSION_GRANTED
+    } catch (t: Throwable) {
+        AppLogger.e(TAG, "Error checking read contacts permission: ${t.message}", t)
+        false
+    }
+
     fun requestRecordAudioPermission(activity: Activity) {
         try {
             ActivityCompat.requestPermissions(

@@ -9,6 +9,7 @@ import androidx.compose.material.icons.outlined.History
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Memory
 import androidx.compose.material.icons.outlined.PlayCircle
+import androidx.compose.material.icons.outlined.RecordVoiceOver
 import androidx.compose.material.icons.outlined.Security
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Terminal
@@ -48,6 +49,12 @@ enum class AppScreen(
         icon = Icons.Outlined.AutoAwesome,
         showInDrawer = true,
         sectionKey = "ghost"
+    ),
+    VOICE_ACTIONS(
+        titleRes = R.string.nav_voice_actions,
+        icon = Icons.Outlined.RecordVoiceOver,
+        showInDrawer = true,
+        sectionKey = "voice_actions"
     ),
     MODEL_HUB(
         titleRes = R.string.nav_models,

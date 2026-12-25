@@ -73,11 +73,21 @@ fun SetupPermissionsScreen(
         contract = ActivityResultContracts.RequestPermission()
     ) { refreshTick++ }
 
+    val callPhoneLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { refreshTick++ }
+
+    val contactsLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { refreshTick++ }
+
     val accessibilityGranted = remember(refreshTick) { PermissionUtils.isAccessibilityServiceEnabled(context) }
     val overlayGranted = remember(refreshTick) { PermissionUtils.canDrawOverlays(context) }
     val notificationsGranted = remember(refreshTick) { PermissionUtils.hasNotificationPermission(context) }
     val batteryIgnored = remember(refreshTick) { PermissionUtils.isIgnoringBatteryOptimizations(context) }
     val micGranted = remember(refreshTick) { PermissionUtils.hasRecordAudioPermission(context) }
+    val callPhoneGranted = remember(refreshTick) { PermissionUtils.hasCallPhonePermission(context) }
+    val contactsGranted = remember(refreshTick) { PermissionUtils.hasReadContactsPermission(context) }
 
     Column(
         modifier = modifier
@@ -161,6 +171,26 @@ fun SetupPermissionsScreen(
                     optional = true,
                     actionLabel = stringResource(R.string.perm_request_permission),
                     onAction = { micLauncher.launch(Manifest.permission.RECORD_AUDIO) }
+                )
+            }
+            item {
+                PermissionCard(
+                    title = stringResource(R.string.perm_call_phone_title),
+                    description = stringResource(R.string.perm_call_phone_desc),
+                    granted = callPhoneGranted,
+                    optional = true,
+                    actionLabel = stringResource(R.string.perm_request_permission),
+                    onAction = { callPhoneLauncher.launch(Manifest.permission.CALL_PHONE) }
+                )
+            }
+            item {
+                PermissionCard(
+                    title = stringResource(R.string.perm_contacts_title),
+                    description = stringResource(R.string.perm_contacts_desc),
+                    granted = contactsGranted,
+                    optional = true,
+                    actionLabel = stringResource(R.string.perm_request_permission),
+                    onAction = { contactsLauncher.launch(Manifest.permission.READ_CONTACTS) }
                 )
             }
         }

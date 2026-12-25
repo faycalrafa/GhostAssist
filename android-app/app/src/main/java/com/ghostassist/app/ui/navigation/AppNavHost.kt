@@ -8,6 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import com.ghostassist.app.data.CommandRepository
 import com.ghostassist.app.data.SettingsRepository
+import com.ghostassist.app.data.VoiceActionRepository
 import com.ghostassist.app.domain.GatePolicy
 import com.ghostassist.app.icm.FactoryRepository
 import com.ghostassist.app.icm.runtime.IcmRunnerUiState
@@ -23,6 +24,7 @@ import com.ghostassist.app.ui.settings.DevLogsScreen
 import com.ghostassist.app.ui.settings.SettingsScreen
 import com.ghostassist.app.ui.settings.SetupPermissionsScreen
 import com.ghostassist.app.ui.studio.FactoryStudioScreen
+import com.ghostassist.app.ui.voice.VoiceActionsScreen
 
 /**
  * Central navigation host dispatching across all GhostAssist screens.
@@ -44,6 +46,7 @@ fun AppNavHost(
     val appContext = LocalContext.current.applicationContext
     val settingsRepository = remember(appContext) { SettingsRepository.getInstance(appContext) }
     val commandRepository = remember(appContext) { CommandRepository.getInstance(appContext) }
+    val voiceActionRepository = remember(appContext) { VoiceActionRepository.getInstance(appContext) }
     val engineCoordinator = remember(appContext) { EngineCoordinator.getInstance(appContext) }
     val modelStorageRepository = remember(appContext) { ModelStorageRepository.getInstance(appContext) }
 
@@ -95,6 +98,11 @@ fun AppNavHost(
                 commandRepository = commandRepository,
                 canDrawOverlays = canDrawOverlays,
                 onOpenPermissions = { onNavigate(AppScreen.PERMISSIONS) },
+                onOpenDrawer = onOpenDrawer
+            )
+
+            AppScreen.VOICE_ACTIONS -> VoiceActionsScreen(
+                voiceActionRepository = voiceActionRepository,
                 onOpenDrawer = onOpenDrawer
             )
 

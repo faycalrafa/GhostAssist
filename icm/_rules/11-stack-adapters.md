@@ -73,4 +73,4 @@ Canonical source for every project-specific fact. When any other doc conflicts w
 |---|---|
 | Default branch | `main` (direct-to-main push policy after green checks when requested) |
 | CI/CD release workflow | `.github/workflows/release.yml` |
-| Version sources (update synchronously) | 1. `android-app/app/build.gradle.kts` (`versionCode = 1`, fallback `"1.0.0"`) · 2. `.github/workflows/release.yml` (`VERSION="1.0.0"`) · 3. `CHANGELOG.md` (`## [1.0.0] - 2026-12-25`) · 4. `android-app/app/src/main/java/com/ghostassist/app/ui/settings/ChangelogScreen.kt` |
+| Version sources (update synchronously) | 1. `android-app/app/build.gradle.kts` (`versionCode = 2`, fallback `"1.1.0"`) · 2. `.github/workflows/release.yml` (`VERSION="1.1.0"`) · 3. `CHANGELOG.md` (`## [1.1.0] - 2026-12-25`) · 4. `android-app/app/src/main/java/com/ghostassist/app/ui/settings/ChangelogScreen.kt` |

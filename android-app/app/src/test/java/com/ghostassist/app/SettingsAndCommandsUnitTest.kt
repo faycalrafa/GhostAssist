@@ -40,12 +40,18 @@ class SettingsAndCommandsUnitTest {
         repo.setLocalServer(enabled = true, port = 9090)
         repo.setWakeWordEnabled(true)
         repo.setScreenAssistVisionEnabled(false)
+        repo.setOnboardingCompleted(true)
+        repo.setTtsEnginePackage("com.novelarrow.phonon")
+        repo.setTtsSpeechRate(1.35f)
         repo.updateGhostPet {
             it.copy(
                 overlayEnabled = true,
                 quietMode = true,
                 reducedMotion = true,
-                sizeScale = 1.25f
+                sizeScale = 1.25f,
+                typingPosXFraction = 0.72f,
+                typingPosYFraction = 0.28f,
+                soundEffectsEnabled = false
             )
         }
 
@@ -61,10 +67,28 @@ class SettingsAndCommandsUnitTest {
         assertEquals(9090, reloaded.localServerPort)
         assertTrue(reloaded.wakeWordEnabled)
         assertFalse(reloaded.screenAssistVisionEnabled)
+        assertTrue(reloaded.hasCompletedOnboarding)
+        assertEquals("com.novelarrow.phonon", reloaded.ttsEnginePackage)
+        assertEquals(1.35f, reloaded.ttsSpeechRate, 0.001f)
         assertTrue(reloaded.ghostPet.overlayEnabled)
         assertTrue(reloaded.ghostPet.quietMode)
         assertTrue(reloaded.ghostPet.reducedMotion)
         assertEquals(1.25f, reloaded.ghostPet.sizeScale, 0.001f)
+        assertEquals(0.72f, reloaded.ghostPet.typingPosXFraction!!, 0.001f)
+        assertEquals(0.28f, reloaded.ghostPet.typingPosYFraction!!, 0.001f)
+        assertFalse(reloaded.ghostPet.soundEffectsEnabled)
+
+        // Verify blank TTS package normalizes to null and bounds are clamped.
+        repo.setTtsEnginePackage("   ")
+        repo.setTtsSpeechRate(5.0f)
+        repo.updateGhostPet {
+            it.copy(typingPosXFraction = 1.5f, typingPosYFraction = -0.2f)
+        }
+        val clamped = SettingsRepository(dir).load()
+        assertNull(clamped.ttsEnginePackage)
+        assertEquals(2.0f, clamped.ttsSpeechRate, 0.001f)
+        assertEquals(0.95f, clamped.ghostPet.typingPosXFraction!!, 0.001f)
+        assertEquals(0.08f, clamped.ghostPet.typingPosYFraction!!, 0.001f)
 
         val tmpFile = File(dir, "${SettingsRepository.SETTINGS_FILE_NAME}.tmp")
         assertFalse("Temp file should be cleaned after atomic rename", tmpFile.exists())

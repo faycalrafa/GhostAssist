@@ -42,14 +42,12 @@ import com.ghostassist.app.theme.LocalAppTokens
 
 /**
  * Obsidian floating action card shown on single-tap of the Ghost in Exploring Mode.
- * Supports: Summarize Screen, Circle or Search, Ask Ghost, Run ICM Factory, Trick, Tuck.
+ * Supports: Summarize Screen, Circle or Search, Trick, Tuck.
  */
 @Composable
 fun GhostOverlayMenuCard(
     onSummarizeScreen: () -> Unit,
     onCircleSearch: () -> Unit,
-    onAskGhost: () -> Unit,
-    onRunIcmFactory: () -> Unit,
     onTrick: () -> Unit,
     onTuck: () -> Unit,
     onDismiss: () -> Unit,
@@ -93,8 +91,6 @@ fun GhostOverlayMenuCard(
             HorizontalDivider(thickness = 1.dp, color = tokens.panelDivider)
             MenuActionRow(stringResource(R.string.overlay_summarize_screen), onSummarizeScreen)
             MenuActionRow(stringResource(R.string.overlay_circle_search), onCircleSearch)
-            MenuActionRow(stringResource(R.string.overlay_ask_ghost), onAskGhost)
-            MenuActionRow(stringResource(R.string.overlay_run_icm), onRunIcmFactory)
             HorizontalDivider(thickness = 1.dp, color = tokens.panelDivider)
             Row(
                 modifier = Modifier
