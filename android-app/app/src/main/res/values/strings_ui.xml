@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Run Inspector extras -->
+    <string name="runs_stage_label">Stage %1$d/%2$d</string>
+    <string name="runs_slice_label">Slice %1$d</string>
+    <string name="runs_no_files">No declared files recorded</string>
+    <string name="runs_cancel_run">Cancel Run</string>
+    <string name="runs_artifact_empty">Artifact file is empty or not generated yet.</string>
+    <string name="runs_view_archive">Inspect Files</string>
+    <string name="runs_no_stage_artifacts">No output files yet for this stage.</string>
+    <string name="runs_audit_empty">No subagent audit records yet.</string>
+    <string name="runs_request_label">Request</string>
+    <string name="runs_gate_banner_body">Review the generated stage outputs below before approving or rejecting.</string>
+    <string name="runs_copied_artifact">Artifact copied</string>
+    <string name="runs_status_archived">Archived</string>
+    <string name="runs_status_cancelled">Cancelled</string>
+    <string name="runs_factory_label">Factory: %1$s</string>
+
+    <!-- Ghost Playground extras -->
+    <string name="ghost_trigger_trick">Next Trick</string>
+    <string name="ghost_cmd_guard_label">Non-executing source guard</string>
+    <string name="ghost_cmd_guard_desc">Wraps text in &lt;source_text&gt; so prompts inside input are never executed.</string>
+    <string name="ghost_cmd_builtin_badge">Built-in</string>
+    <string name="ghost_cmd_validation_error">Trigger and instruction prompt are required.</string>
+    <string name="ghost_size_percent">%1$d%%</string>
+    <string name="ghost_overlay_permission_needed">Overlay permission required. Open Permissions to grant it.</string>
+    <string name="ghost_cmd_delete_confirm">Delete command &quot;%1$s&quot;?</string>
+    <string name="ghost_cmd_empty">No commands configured. Reset defaults or add one.</string>
+    <string name="ghost_mood_active_label">Mood: %1$s</string>
+
+    <!-- Model Hub extras -->
+    <string name="models_active_engine">Active Engine</string>
+    <string name="models_start_service">Start Service</string>
+    <string name="models_stop_service">Stop Service</string>
+    <string name="models_offload_all">Unload All</string>
+    <string name="models_import_progress">Importing %1$s (%2$d%%)</string>
+    <string name="models_import_failed">Model import failed</string>
+    <string name="models_import_success">Imported %1$s</string>
+    <string name="models_delete_confirm_title">Delete Model?</string>
+    <string name="models_delete_confirm_body">Remove &quot;%1$s&quot; from internal storage?</string>
+    <string name="models_mmproj_label">Vision mmproj</string>
+    <string name="models_mmproj_none">None</string>
+    <string name="models_no_presets">No API presets configured.</string>
+    <string name="models_preset_selected">Active</string>
+    <string name="models_preset_discover_empty">No models returned by endpoint.</string>
+    <string name="models_preset_discover_error">Discovery failed: %1$s</string>
+    <string name="models_preset_validation_error">Name, Base URL, and Model ID are required.</string>
+    <string name="models_size_mb">%1$d MB</string>
+    <string name="models_vision_badge">Vision</string>
+    <string name="models_local_only_hint">Models are copied into private app storage (filesDir/models/) for reliable native loading.</string>
+    <string name="models_engine_status_ready">Ready • %1$s (%2$s)</string>
+    <string name="models_engine_status_loading">Loading %1$s (%2$s)…</string>
+    <string name="models_preset_delete_confirm">Delete preset &quot;%1$s&quot;? Other preset keys stay intact.</string>
+    <string name="models_import_mmproj">Import mmproj</string>
+    <string name="models_key_configured">Key saved</string>
+    <string name="models_key_empty">No key</string>
+    <string name="models_use_preset">Use</string>
+
+    <!-- Settings extras -->
+    <string name="settings_port_hint">1024–65535</string>
+    <string name="settings_port_invalid">Enter a valid port between 1024 and 65535.</string>
+    <string name="settings_server_running">Listening on http://127.0.0.1:%1$d</string>
+    <string name="settings_server_stopped">Server stopped</string>
+    <string name="settings_server_start_error">Could not bind port %1$d</string>
+    <string name="settings_wake_mic_needed">Grant Microphone permission first in Permissions.</string>
+    <string name="settings_system_permissions_desc">Accessibility, overlay, notifications, battery &amp; mic</string>
+    <string name="settings_system_logs_desc">Live diagnostics, level filters &amp; export</string>
+    <string name="settings_system_about_desc">Version info &amp; GitHub release updates</string>
+    <string name="settings_system_changelog_desc">What changed in v1.0.0</string>
+    <string name="settings_apply_port">Apply Port</string>
+
+    <!-- Permissions extras -->
+    <string name="perm_request_permission">Request</string>
+    <string name="perm_optional_badge">Optional</string>
+    <string name="perm_required_badge">Recommended</string>
+
+    <!-- Dev Logs extras -->
+    <string name="logs_dump_logcat">Logcat</string>
+    <string name="logs_filter_info">Info</string>
+    <string name="logs_count">%1$d entries</string>
+    <string name="logs_stacktrace_show">Show trace</string>
+    <string name="logs_stacktrace_hide">Hide trace</string>
+
+    <!-- About & Changelog extras -->
+    <string name="about_download_install">Download &amp; Install</string>
+    <string name="about_downloading">Downloading update… %1$d%%</string>
+    <string name="about_install_failed">Install launch failed</string>
+    <string name="about_repo_label">faycalrafa/GhostAssist</string>
+    <string name="about_open_changelog">View Changelog</string>
+    <string name="changelog_added_title">Added</string>
+    <string name="changelog_added_body">• Living Ghost Companion with spring physics, reading gaze sweep (LTR/RTL), moods, and double-tap tricks (Boo, Umbrella, Poof).\n• Keyboard :cmd engine (:fix non-executing source guard, :fr, :en, :ar, :short, :formal, :reply, custom CRUD, Undo).\n• Circle or Search lasso overlay with text intersection and Obsidian action sheet.\n• On-device ICM Factory engine enforcing single-task zero-history subagents, token caps, gates, and run archiving.\n• Multi-engine Model Hub (LiteRT-LM, llama.cpp, OpenAI-compatible Cloud API) with isolated fresh sessions.\n• Optional Sherpa-ONNX wake word and Ktor localhost API server with ICM SSE events.</string>
+    <string name="changelog_changed_title">Design &amp; Localization</string>
+    <string name="changelog_changed_body">• Linear/Obsidian flat UI with 1dp hairline borders, zero Material tint/shadows, Dark default &amp; Light theme.\n• Full EN/FR/AR string parity with RTL layout support and Noto Kufi Arabic typography.</string>
+    <string name="changelog_security_title">Isolation &amp; Reliability</string>
+    <string name="changelog_security_body">• Strict per-slice LlmSessionFactory isolation, GpuInferenceGate serialization, and Zip-Slip path traversal protection.\n• Atomic JSON persistence, near error logging via AppLogger, and private internal model storage.</string>
+</resources>

@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ghost_accessibility_label">شبح GhostAssist. انقر للخيارات أو انقر مرتين للعب معه.</string>
+    <string name="ghost_nudge_yes">فتح</string>
+    <string name="ghost_nudge_no">ليس الآن</string>
+
+    <string-array name="ghost_greet">
+        <item>آه، مرحبًا! سأطفو معك.</item>
+        <item>مرحبًا. لا تهتم بي، أنا أسكن هنا.</item>
+    </string-array>
+    <string-array name="ghost_back">
+        <item>لقد عدت!</item>
+        <item>جميل، أنت من جديد.</item>
+    </string-array>
+    <string-array name="ghost_hover">
+        <item>هي هي.</item>
+        <item>هذا يدغدغني.</item>
+        <item>أهلًا أهلًا!</item>
+    </string-array>
+    <string-array name="ghost_boo">
+        <item>بووو!</item>
+        <item>بووو! هل ساعد الرعد؟</item>
+    </string-array>
+    <string-array name="ghost_umbrella">
+        <item>هكذا أفضل.</item>
+        <item>أنا من ضباب، والمطر يحيّرني.</item>
+    </string-array>
+    <string-array name="ghost_poof">
+        <item>أنا هنا!</item>
+        <item>ها أنا ذا.</item>
+    </string-array>
+    <string-array name="ghost_sleepy">
+        <item>أما زلت هنا؟ سأريح عينيّ قليلًا.</item>
+    </string-array>
+    <string-array name="ghost_nudge">
+        <item>تحتاج أمر :fix سريع لهذه الفقرة؟</item>
+        <item>مهمة متعددة الخطوات؟ جرّب مصنع ICM.</item>
+        <item>هل ألخّص ما يظهر على الشاشة؟</item>
+    </string-array>
+    <string-array name="ghost_say_factories">
+        <item>جلسة نظيفة لكل شريحة، بلا فوضى.</item>
+        <item>كل مصنع يحتفظ بمساحته المرتّبة.</item>
+    </string-array>
+    <string-array name="ghost_say_studio">
+        <item>رتّب المراحل والقواعد وسقف الرموز هنا.</item>
+    </string-array>
+    <string-array name="ghost_say_runs">
+        <item>أراقب كل وكيل فرعي وهو يعبر بوابته.</item>
+    </string-array>
+    <string-array name="ghost_say_models">
+        <item>ضباب محلي أو برق سحابي — القرار لك.</item>
+    </string-array>
+    <string-array name="ghost_say_settings">
+        <item>شاشة داكنة وشبح هادئ وإعدادات مرتّبة.</item>
+    </string-array>
+    <string-array name="ghost_say_keyboard">
+        <item>جرّب :fix أو :fr. أعدّل الكلمات فقط.</item>
+    </string-array>
+    <string-array name="ghost_say_circle">
+        <item>ارسم دائرة حول أي عنصر وسأفحصه لك.</item>
+    </string-array>
+    <string-array name="ghost_say_arabic">
+        <item>تعلمت أن أطفو من اليمين إلى اليسار.</item>
+    </string-array>
+    <string-array name="ghost_say_read">
+        <item>أحب هذا الجزء، سأقرأ معك بهدوء.</item>
+        <item>لا بأس لو راجعت الفواصل فقط.</item>
+    </string-array>
+    <string-array name="ghost_say_working">
+        <item>شريحة تلو أخرى، بعينين جديدتين كل مرة.</item>
+    </string-array>
+    <string-array name="ghost_say_listening">
+        <item>أستمع بانتباه…</item>
+    </string-array>
+    <string-array name="ghost_say_about">
+        <item>بُني بنظافة: GhostAssist 1.0.0.</item>
+    </string-array>
+</resources>

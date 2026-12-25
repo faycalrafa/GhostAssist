@@ -5,17 +5,17 @@ plugins {
 }
 
 android {
-    namespace = "com.textmorph.app"
+    namespace = "com.ghostassist.app"
     compileSdk = 36
     val appVersionName = providers.environmentVariable("APP_VERSION_NAME")
         .orElse(providers.gradleProperty("appVersionName"))
-        .getOrElse("5.7.0")
+        .getOrElse("1.0.0")
 
     defaultConfig {
-        applicationId = "com.textmorph.app"
+        applicationId = "com.ghostassist.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 83
+        versionCode = 1
         versionName = appVersionName
 
         ndk {

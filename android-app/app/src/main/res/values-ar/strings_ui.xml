@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Run Inspector extras -->
+    <string name="runs_stage_label">المرحلة %1$d/%2$d</string>
+    <string name="runs_slice_label">الشريحة %1$d</string>
+    <string name="runs_no_files">لا توجد ملفات مصرّح بها مسجلة</string>
+    <string name="runs_cancel_run">إلغاء التشغيل</string>
+    <string name="runs_artifact_empty">ملف المخرج فارغ أو لم يُنشأ بعد.</string>
+    <string name="runs_view_archive">فحص الملفات</string>
+    <string name="runs_no_stage_artifacts">لا توجد ملفات مخرجات لهذه المرحلة بعد.</string>
+    <string name="runs_audit_empty">لا توجد سجلات تدقيق للوكلاء الفرعيين بعد.</string>
+    <string name="runs_request_label">الطلب</string>
+    <string name="runs_gate_banner_body">راجع مخرجات المرحلة أدناه قبل الاعتماد أو الرفض.</string>
+    <string name="runs_copied_artifact">تم نسخ المخرج</string>
+    <string name="runs_status_archived">مؤرشف</string>
+    <string name="runs_status_cancelled">ملغى</string>
+    <string name="runs_factory_label">المصنع: %1$s</string>
+
+    <!-- Ghost Playground extras -->
+    <string name="ghost_trigger_trick">الحيلة التالية</string>
+    <string name="ghost_cmd_guard_label">حماية عدم التنفيذ</string>
+    <string name="ghost_cmd_guard_desc">يغلف النص داخل &lt;source_text&gt; لمنع تنفيذ أي تعليمات داخل المدخل.</string>
+    <string name="ghost_cmd_builtin_badge">مدمج</string>
+    <string name="ghost_cmd_validation_error">المشغّل وتعليمة الأمر مطلوبان.</string>
+    <string name="ghost_size_percent">%1$d%%</string>
+    <string name="ghost_overlay_permission_needed">مطلوب إذن الظهور فوق التطبيقات. افتح الأذونات لمنحه.</string>
+    <string name="ghost_cmd_delete_confirm">هل تريد حذف الأمر «%1$s»؟</string>
+    <string name="ghost_cmd_empty">لا توجد أوامر مهيأة. استعد الافتراضيات أو أضف أمرًا.</string>
+    <string name="ghost_mood_active_label">الحالة: %1$s</string>
+
+    <!-- Model Hub extras -->
+    <string name="models_active_engine">المحرك النشط</string>
+    <string name="models_start_service">تشغيل الخدمة</string>
+    <string name="models_stop_service">إيقاف الخدمة</string>
+    <string name="models_offload_all">إفراغ الكل</string>
+    <string name="models_import_progress">جارٍ استيراد %1$s (%2$d%%)</string>
+    <string name="models_import_failed">فشل استيراد النموذج</string>
+    <string name="models_import_success">تم استيراد %1$s</string>
+    <string name="models_delete_confirm_title">حذف النموذج؟</string>
+    <string name="models_delete_confirm_body">هل تريد حذف «%1$s» من التخزين الداخلي؟</string>
+    <string name="models_mmproj_label">ملف الرؤية mmproj</string>
+    <string name="models_mmproj_none">لا يوجد</string>
+    <string name="models_no_presets">لا توجد إعدادات API مسبقة.</string>
+    <string name="models_preset_selected">نشط</string>
+    <string name="models_preset_discover_empty">لم يُرجع الخادم أي نماذج.</string>
+    <string name="models_preset_discover_error">فشل الاستكشاف: %1$s</string>
+    <string name="models_preset_validation_error">الاسم والرابط الأساسي ومعرّف النموذج مطلوبة.</string>
+    <string name="models_size_mb">%1$d ميجابايت</string>
+    <string name="models_vision_badge">رؤية</string>
+    <string name="models_local_only_hint">تُنسخ النماذج إلى التخزين الخاص بالتطبيق (filesDir/models/) لضمان تحميل أصلي موثوق.</string>
+    <string name="models_engine_status_ready">جاهز • %1$s (%2$s)</string>
+    <string name="models_engine_status_loading">جارٍ تحميل %1$s (%2$s)…</string>
+    <string name="models_preset_delete_confirm">حذف «%1$s»؟ ستبقى مفاتيح الإعدادات الأخرى محفوظة.</string>
+    <string name="models_import_mmproj">استيراد mmproj</string>
+    <string name="models_key_configured">المفتاح محفوظ</string>
+    <string name="models_key_empty">بدون مفتاح</string>
+    <string name="models_use_preset">استخدام</string>
+
+    <!-- Settings extras -->
+    <string name="settings_port_hint">1024–65535</string>
+    <string name="settings_port_invalid">أدخل منفذًا صالحًا بين 1024 و65535.</string>
+    <string name="settings_server_running">يستمع على http://127.0.0.1:%1$d</string>
+    <string name="settings_server_stopped">الخادم متوقف</string>
+    <string name="settings_server_start_error">تعذّر ربط المنفذ %1$d</string>
+    <string name="settings_wake_mic_needed">امنح إذن الميكروفون أولًا من شاشة الأذونات.</string>
+    <string name="settings_system_permissions_desc">الوصول والظهور والإشعارات والبطارية والميكروفون</string>
+    <string name="settings_system_logs_desc">تشخيصات مباشرة وتصفية المستويات والتصدير</string>
+    <string name="settings_system_about_desc">معلومات الإصدار وتحديثات GitHub</string>
+    <string name="settings_system_changelog_desc">ما الجديد في الإصدار 1.0.0</string>
+    <string name="settings_apply_port">تطبيق المنفذ</string>
+
+    <!-- Permissions extras -->
+    <string name="perm_request_permission">طلب</string>
+    <string name="perm_optional_badge">اختياري</string>
+    <string name="perm_required_badge">موصى به</string>
+
+    <!-- Dev Logs extras -->
+    <string name="logs_dump_logcat">Logcat</string>
+    <string name="logs_filter_info">معلومات</string>
+    <string name="logs_count">%1$d سجل</string>
+    <string name="logs_stacktrace_show">إظهار التتبع</string>
+    <string name="logs_stacktrace_hide">إخفاء التتبع</string>
+
+    <!-- About & Changelog extras -->
+    <string name="about_download_install">تنزيل وتثبيت</string>
+    <string name="about_downloading">جارٍ التنزيل… %1$d%%</string>
+    <string name="about_install_failed">فشل تشغيل المثبّت</string>
+    <string name="about_repo_label">faycalrafa/GhostAssist</string>
+    <string name="about_open_changelog">عرض سجل التغييرات</string>
+    <string name="changelog_added_title">الإضافات</string>
+    <string name="changelog_added_body">• رفيق الشبح الحي بفيزياء النوابض وتتبع القراءة (LTR/RTL) والحالات وحيل النقر المزدوج (بوو، مظلة، بوف).\n• محرك :cmd في لوحة المفاتيح (:fix بدون تنفيذ، :fr، :en، :ar، :short، :formal، :reply، أوامر مخصصة وتراجع).\n• ميزة الدائرة أو البحث مع تحديد النص وورقة إجراءات Obsidian.\n• محرك مصانع ICM على الجهاز بفرض وكلاء فرعيين بلا سجل سابق وسقوف للرموز وبوابات اعتماد وأرشفة.\n• مركز نماذج متعدد المحركات (LiteRT-LM، llama.cpp، OpenAI Cloud API) بجلسات معزولة.\n• كلمة تنبيه Sherpa-ONNX اختيارية وخادم Ktor محلي مع بث ICM SSE.</string>
+    <string name="changelog_changed_title">التصميم واللغة</string>
+    <string name="changelog_changed_body">• واجهة Linear/Obsidian المسطحة بحدود 1dp دون ظلال أو صبغات Material، وسمة داكنة افتراضية وفاتحة.\n• تكافؤ كامل للغات EN/FR/AR مع دعم RTL وخط Noto Kufi Arabic.</string>
+    <string name="changelog_security_title">العزل والموثوقية</string>
+    <string name="changelog_security_body">• عزل صارم لكل شريحة عبر LlmSessionFactory وتسلسل GpuInferenceGate وحماية Zip-Slip.\n• حفظ JSON ذري وتسجيل أخطاء قريب عبر AppLogger وتخزين خاص للنماذج المحلية.</string>
+</resources>

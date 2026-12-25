@@ -6,11 +6,10 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
 
-    <!-- Storage & Model Loading (Zero-Copy mmap from Downloads) -->
+    <!-- Storage & Model Loading -->
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
-    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" tools:ignore="ScopedStorage" />
 
-    <!-- Persistent Background Engine & Wake Lock -->
+    <!-- Persistent Background Engine, ICM Runner & Wake Lock -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
@@ -18,17 +17,12 @@
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
-    <!-- Floating Window & Vision Inputs -->
+    <!-- Floating Overlay, Voice & Updates -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
-    <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
-    <uses-permission android:name="android.permission.READ_CONTACTS" />
-    <uses-permission android:name="android.permission.CALL_PHONE" />
-    <uses-permission android:name="android.permission.WRITE_SETTINGS" tools:ignore="ProtectedPermissions" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
-    <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" tools:ignore="QueryAllPackagesPermission" />
 
-    <!-- Queries for Launchable Apps & Intent Resolution -->
+    <!-- Queries for Browser Intents & TTS -->
     <queries>
         <intent>
             <action android:name="android.intent.action.MAIN" />
@@ -42,17 +36,10 @@
             <action android:name="android.intent.action.VIEW" />
             <data android:scheme="http" />
         </intent>
-        <intent>
-            <action android:name="android.intent.action.VIEW" />
-            <data android:scheme="vnd.youtube" />
-        </intent>
-        <intent>
-            <action android:name="android.intent.action.TTS_SERVICE" />
-        </intent>
     </queries>
 
     <application
-        android:name=".TextMorphApplication"
+        android:name=".GhostAssistApplication"
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
@@ -60,8 +47,7 @@
         android:supportsRtl="true"
         android:largeHeap="true"
         android:hardwareAccelerated="true"
-        android:theme="@style/Theme.TextMorph"
-        android:requestLegacyExternalStorage="true"
+        android:theme="@style/Theme.GhostAssist"
         android:usesCleartextTraffic="true"
         android:networkSecurityConfig="@xml/network_security_config"
         android:enableOnBackInvokedCallback="true"
@@ -78,7 +64,7 @@
                 android:resource="@xml/file_paths" />
         </provider>
 
-        <!-- Main Dashboard & Settings -->
+        <!-- Main Dashboard, ICM Factory Studio & Ghost Playground -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -90,12 +76,12 @@
             </intent-filter>
         </activity>
 
-        <!-- Mode 1: Zero-Permission Native Selection (ACTION_PROCESS_TEXT) -->
+        <!-- Zero-Permission Native Selection (ACTION_PROCESS_TEXT) -->
         <activity
             android:name=".ui.selection.ProcessTextActivity"
             android:exported="true"
-            android:label="Transform with TextMorph"
-            android:theme="@style/Theme.TextMorph.Dialog"
+            android:label="@string/process_text_label"
+            android:theme="@style/Theme.GhostAssist.Dialog"
             android:windowSoftInputMode="adjustResize"
             android:excludeFromRecents="true">
             <intent-filter>
@@ -105,30 +91,9 @@
             </intent-filter>
         </activity>
 
-        <!-- Camera Capture Activity for Multimodal Photo Context -->
-        <activity
-            android:name=".ui.camera.CameraCaptureActivity"
-            android:exported="false"
-            android:theme="@style/Theme.TextMorph.Dialog"
-            android:excludeFromRecents="true" />
-
-        <!-- Focus Helper for Reliable Android 10+ Clipboard Reading -->
-        <activity
-            android:name=".ui.common.ClipboardCaptureActivity"
-            android:exported="false"
-            android:theme="@style/Theme.TextMorph.Dialog"
-            android:excludeFromRecents="true" />
-
-        <!-- Transparent Trampoline for Overlay Media & Attachment Picking -->
-        <activity
-            android:name=".service.overlay.OverlayMediaPickerActivity"
-            android:exported="false"
-            android:theme="@android:style/Theme.Translucent.NoTitleBar"
-            android:excludeFromRecents="true" />
-
-        <!-- Mode 2: Accessibility Service for Floating AI Toolbar -->
+        <!-- System-wide Ghost Companion, Keyboard :cmd & Circle or Search -->
         <service
-            android:name=".service.overlay.TextMorphAccessibilityService"
+            android:name=".companion.overlay.GhostAccessibilityService"
             android:exported="true"
             android:label="@string/accessibility_service_label"
             android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
@@ -140,9 +105,9 @@
                 android:resource="@xml/accessibility_service_config" />
         </service>
 
-        <!-- Persistent Background Service Hosting LiteRT-LM & Local OpenAI Ktor Server -->
+        <!-- Persistent Background Service Hosting Local LLM Engines & Ktor Server -->
         <service
-            android:name=".service.LlmForegroundService"
+            android:name=".llm.LlmForegroundService"
             android:exported="false"
             android:foregroundServiceType="specialUse">
             <property
@@ -150,29 +115,29 @@
                 android:value="Hosting on-device local multimodal LLM engine and embedded local inference server." />
         </service>
 
-        <!-- Offline Multi-Wake-Word Detection Service (Sherpa-ONNX KWS) -->
+        <!-- On-Device ICM Factory Subagent Runner Service -->
         <service
-            android:name=".service.WakeWordForegroundService"
-            android:exported="false"
-            android:foregroundServiceType="microphone" />
-
-        <!-- Autonomous Agent Daemon Foreground Service for Persistent State Machine Execution -->
-        <service
-            android:name=".agent.core.AgentDaemonService"
+            android:name=".icm.runtime.IcmRunnerForegroundService"
             android:exported="false"
             android:foregroundServiceType="specialUse">
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
-                android:value="Autonomous mobile agent task coordination, state machine execution, and accessibility automation." />
+                android:value="Executing isolated single-task ICM Factory subagent slices." />
         </service>
 
-        <!-- Native Hardware Acceleration Libraries (OpenCL, Hexagon CDSP, EdgeTPU) -->
-        <uses-native-library android:name="libvndksupport.so" android:required="false"/>
-        <uses-native-library android:name="libOpenCL.so" android:required="false"/>
-        <uses-native-library android:name="libcdsprpc.so" android:required="false"/>
-        <uses-native-library android:name="libedgetpu_litert.so" android:required="false"/>
-        <uses-native-library android:name="libedgetpu_util.so" android:required="false"/>
-        <uses-native-library android:name="libedgetpu_client.google.so" android:required="false"/>
+        <!-- Offline Wake-Word Detection Service (Sherpa-ONNX KWS) -->
+        <service
+            android:name=".voice.WakeWordForegroundService"
+            android:exported="false"
+            android:foregroundServiceType="microphone" />
+
+        <!-- Native Hardware Acceleration Libraries -->
+        <uses-native-library android:name="libvndksupport.so" android:required="false" />
+        <uses-native-library android:name="libOpenCL.so" android:required="false" />
+        <uses-native-library android:name="libcdsprpc.so" android:required="false" />
+        <uses-native-library android:name="libedgetpu_litert.so" android:required="false" />
+        <uses-native-library android:name="libedgetpu_util.so" android:required="false" />
+        <uses-native-library android:name="libedgetpu_client.google.so" android:required="false" />
 
     </application>
 </manifest>

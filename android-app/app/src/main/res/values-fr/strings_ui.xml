@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Run Inspector extras -->
+    <string name="runs_stage_label">Étape %1$d/%2$d</string>
+    <string name="runs_slice_label">Tranche %1$d</string>
+    <string name="runs_no_files">Aucun fichier déclaré enregistré</string>
+    <string name="runs_cancel_run">Annuler l’exécution</string>
+    <string name="runs_artifact_empty">Le fichier artefact est vide ou pas encore généré.</string>
+    <string name="runs_view_archive">Inspecter</string>
+    <string name="runs_no_stage_artifacts">Aucun fichier de sortie pour cette étape.</string>
+    <string name="runs_audit_empty">Aucun audit de sous-agent pour le moment.</string>
+    <string name="runs_request_label">Demande</string>
+    <string name="runs_gate_banner_body">Relisez les sorties d’étape ci-dessous avant d’approuver ou de rejeter.</string>
+    <string name="runs_copied_artifact">Artefact copié</string>
+    <string name="runs_status_archived">Archivée</string>
+    <string name="runs_status_cancelled">Annulée</string>
+    <string name="runs_factory_label">Usine : %1$s</string>
+
+    <!-- Ghost Playground extras -->
+    <string name="ghost_trigger_trick">Tour suivant</string>
+    <string name="ghost_cmd_guard_label">Garde non-exécutante</string>
+    <string name="ghost_cmd_guard_desc">Encapsule le texte dans &lt;source_text&gt; afin de ne jamais exécuter les consignes présentes.</string>
+    <string name="ghost_cmd_builtin_badge">Intégrée</string>
+    <string name="ghost_cmd_validation_error">Le déclencheur et l’instruction sont requis.</string>
+    <string name="ghost_size_percent">%1$d %%</string>
+    <string name="ghost_overlay_permission_needed">Autorisation de superposition requise. Ouvrez Autorisations pour l’accorder.</string>
+    <string name="ghost_cmd_delete_confirm">Supprimer la commande « %1$s » ?</string>
+    <string name="ghost_cmd_empty">Aucune commande configurée. Réinitialisez ou ajoutez-en une.</string>
+    <string name="ghost_mood_active_label">Humeur : %1$s</string>
+
+    <!-- Model Hub extras -->
+    <string name="models_active_engine">Moteur actif</string>
+    <string name="models_start_service">Démarrer le service</string>
+    <string name="models_stop_service">Arrêter le service</string>
+    <string name="models_offload_all">Tout décharger</string>
+    <string name="models_import_progress">Import de %1$s (%2$d %%)</string>
+    <string name="models_import_failed">Échec de l’import du modèle</string>
+    <string name="models_import_success">%1$s importé</string>
+    <string name="models_delete_confirm_title">Supprimer le modèle ?</string>
+    <string name="models_delete_confirm_body">Supprimer « %1$s » du stockage interne ?</string>
+    <string name="models_mmproj_label">mmproj vision</string>
+    <string name="models_mmproj_none">Aucun</string>
+    <string name="models_no_presets">Aucun préréglage API configuré.</string>
+    <string name="models_preset_selected">Actif</string>
+    <string name="models_preset_discover_empty">Aucun modèle renvoyé par le point d’accès.</string>
+    <string name="models_preset_discover_error">Échec de découverte : %1$s</string>
+    <string name="models_preset_validation_error">Le nom, l’URL de base et l’ID modèle sont requis.</string>
+    <string name="models_size_mb">%1$d Mo</string>
+    <string name="models_vision_badge">Vision</string>
+    <string name="models_local_only_hint">Les modèles sont copiés dans le stockage privé (filesDir/models/) pour un chargement natif fiable.</string>
+    <string name="models_engine_status_ready">Prêt • %1$s (%2$s)</string>
+    <string name="models_engine_status_loading">Chargement de %1$s (%2$s)…</string>
+    <string name="models_preset_delete_confirm">Supprimer « %1$s » ? Les clés des autres préréglages sont conservées.</string>
+    <string name="models_import_mmproj">Importer mmproj</string>
+    <string name="models_key_configured">Clé enregistrée</string>
+    <string name="models_key_empty">Sans clé</string>
+    <string name="models_use_preset">Utiliser</string>
+
+    <!-- Settings extras -->
+    <string name="settings_port_hint">1024–65535</string>
+    <string name="settings_port_invalid">Saisissez un port valide entre 1024 et 65535.</string>
+    <string name="settings_server_running">Écoute sur http://127.0.0.1:%1$d</string>
+    <string name="settings_server_stopped">Serveur arrêté</string>
+    <string name="settings_server_start_error">Impossible d’ouvrir le port %1$d</string>
+    <string name="settings_wake_mic_needed">Accordez d’abord l’autorisation Microphone dans Autorisations.</string>
+    <string name="settings_system_permissions_desc">Accessibilité, superposition, notifications, batterie et micro</string>
+    <string name="settings_system_logs_desc">Diagnostics en direct, filtres et export</string>
+    <string name="settings_system_about_desc">Version et mises à jour GitHub</string>
+    <string name="settings_system_changelog_desc">Nouveautés de la v1.0.0</string>
+    <string name="settings_apply_port">Appliquer</string>
+
+    <!-- Permissions extras -->
+    <string name="perm_request_permission">Demander</string>
+    <string name="perm_optional_badge">Optionnel</string>
+    <string name="perm_required_badge">Recommandé</string>
+
+    <!-- Dev Logs extras -->
+    <string name="logs_dump_logcat">Logcat</string>
+    <string name="logs_filter_info">Info</string>
+    <string name="logs_count">%1$d entrées</string>
+    <string name="logs_stacktrace_show">Voir la trace</string>
+    <string name="logs_stacktrace_hide">Masquer la trace</string>
+
+    <!-- About & Changelog extras -->
+    <string name="about_download_install">Télécharger et installer</string>
+    <string name="about_downloading">Téléchargement… %1$d %%</string>
+    <string name="about_install_failed">Échec du lancement de l’installation</string>
+    <string name="about_repo_label">faycalrafa/GhostAssist</string>
+    <string name="about_open_changelog">Voir les notes de version</string>
+    <string name="changelog_added_title">Ajouts</string>
+    <string name="changelog_added_body">• Compagnon fantôme vivant avec physique à ressort, lecture LTR/RTL, humeurs et tours au double-tap (Bouh, Parapluie, Pouf).\n• Moteur clavier :cmd (:fix non-exécutant, :fr, :en, :ar, :short, :formal, :reply, CRUD perso, Annuler).\n• Entourer ou Rechercher avec lasso, extraction de texte et feuille d’actions Obsidian.\n• Moteur d’usines ICM sur l’appareil imposant des sous-agents isolés, budgets tokens, validations et archivage.\n• Hub de modèles multi-moteur (LiteRT-LM, llama.cpp, API Cloud OpenAI) à sessions vierges.\n• Mot d’éveil Sherpa-ONNX optionnel et serveur Ktor local avec événements SSE ICM.</string>
+    <string name="changelog_changed_title">Design &amp; localisation</string>
+    <string name="changelog_changed_body">• Interface plate Linear/Obsidian avec bordures 1dp, sans ombres ni teinte Material, thème Sombre par défaut et Clair.\n• Parité complète EN/FR/AR avec support RTL et typographie Noto Kufi Arabic.</string>
+    <string name="changelog_security_title">Isolation &amp; fiabilité</string>
+    <string name="changelog_security_body">• Isolation stricte par tranche via LlmSessionFactory, sérialisation GpuInferenceGate et protection Zip-Slip.\n• Persistance JSON atomique, journalisation via AppLogger et stockage privé des modèles.</string>
+</resources>

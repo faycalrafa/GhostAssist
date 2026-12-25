@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ghost_accessibility_label">Le fantôme GhostAssist. Appuyez pour les actions ou double-tapez pour jouer.</string>
+    <string name="ghost_nudge_yes">Ouvrir</string>
+    <string name="ghost_nudge_no">Plus tard</string>
+
+    <string-array name="ghost_greet">
+        <item>Oh, de la visite ! Je flotte avec vous.</item>
+        <item>Bonjour. Faites comme si je n’étais pas là.</item>
+    </string-array>
+    <string-array name="ghost_back">
+        <item>Vous êtes revenu !</item>
+        <item>Ah, chouette, encore vous.</item>
+    </string-array>
+    <string-array name="ghost_hover">
+        <item>Hi hi.</item>
+        <item>Ça chatouille.</item>
+        <item>Coucou, coucou !</item>
+    </string-array>
+    <string-array name="ghost_boo">
+        <item>BOUH !</item>
+        <item>Bouh ! Le tonnerre a aidé ?</item>
+    </string-array>
+    <string-array name="ghost_umbrella">
+        <item>Bien mieux.</item>
+        <item>Je suis fait de brume. La pluie me perturbe.</item>
+    </string-array>
+    <string-array name="ghost_poof">
+        <item>Par ici !</item>
+        <item>Et voilà.</item>
+    </string-array>
+    <string-array name="ghost_sleepy">
+        <item>Toujours là ? Je ferme juste les yeux.</item>
+    </string-array>
+    <string-array name="ghost_nudge">
+        <item>Besoin d’un petit :fix sur ce paragraphe ?</item>
+        <item>Une tâche en plusieurs étapes ? Essayez une usine ICM.</item>
+        <item>Je résume ce qu’il y a à l’écran ?</item>
+    </string-array>
+    <string-array name="ghost_say_factories">
+        <item>Une session neuve par tranche. Zéro encombrement.</item>
+        <item>Chaque usine garde son espace bien rangé.</item>
+    </string-array>
+    <string-array name="ghost_say_studio">
+        <item>Réglez les étapes, les règles et les plafonds ici.</item>
+    </string-array>
+    <string-array name="ghost_say_runs">
+        <item>Je surveille chaque sous-agent à son étape.</item>
+    </string-array>
+    <string-array name="ghost_say_models">
+        <item>Brume locale ou éclair cloud, à vous de choisir.</item>
+    </string-array>
+    <string-array name="ghost_say_settings">
+        <item>Écran sombre, fantôme discret, réglages nets.</item>
+    </string-array>
+    <string-array name="ghost_say_keyboard">
+        <item>Essayez :fix ou :fr. Je ne touche qu’aux mots.</item>
+    </string-array>
+    <string-array name="ghost_say_circle">
+        <item>Entourez n’importe quoi et je l’inspecte.</item>
+    </string-array>
+    <string-array name="ghost_say_arabic">
+        <item>J’ai dû apprendre à flotter de droite à gauche.</item>
+    </string-array>
+    <string-array name="ghost_say_read">
+        <item>J’adore ce passage. Je lis avec vous.</item>
+        <item>Je vérifie juste les virgules.</item>
+    </string-array>
+    <string-array name="ghost_say_working">
+        <item>Une tranche à la fois, regard neuf garanti.</item>
+    </string-array>
+    <string-array name="ghost_say_listening">
+        <item>J’écoute attentivement…</item>
+    </string-array>
+    <string-array name="ghost_say_about">
+        <item>Conçu proprement : GhostAssist 1.0.0.</item>
+    </string-array>
+</resources>

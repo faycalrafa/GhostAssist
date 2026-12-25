@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="ghost_accessibility_label">The GhostAssist ghost. Tap for actions or double-tap to play.</string>
+    <string name="ghost_nudge_yes">Open</string>
+    <string name="ghost_nudge_no">Not now</string>
+
+    <string-array name="ghost_greet">
+        <item>Oh, hello! I’ll float along with you.</item>
+        <item>Hello. Don’t mind me, I live here.</item>
+    </string-array>
+    <string-array name="ghost_back">
+        <item>You came back!</item>
+        <item>Oh good, it’s you again.</item>
+    </string-array>
+    <string-array name="ghost_hover">
+        <item>Hee hee.</item>
+        <item>That tickles.</item>
+        <item>Hi, hi, hi!</item>
+    </string-array>
+    <string-array name="ghost_boo">
+        <item>BOO!</item>
+        <item>Boo! Did the thunder help?</item>
+    </string-array>
+    <string-array name="ghost_umbrella">
+        <item>Much better.</item>
+        <item>I’m made of mist. Rain is confusing.</item>
+    </string-array>
+    <string-array name="ghost_poof">
+        <item>Over here!</item>
+        <item>Ta-da.</item>
+    </string-array>
+    <string-array name="ghost_sleepy">
+        <item>Still there? I’ll just rest my eyes.</item>
+    </string-array>
+    <string-array name="ghost_nudge">
+        <item>Need a quick :fix on that paragraph?</item>
+        <item>Got a multi-step task? Try an ICM Factory.</item>
+        <item>Shall I summarize what’s on screen?</item>
+    </string-array>
+    <string-array name="ghost_say_factories">
+        <item>Fresh session per slice. Zero clutter.</item>
+        <item>Every factory keeps its own neat workspace.</item>
+    </string-array>
+    <string-array name="ghost_say_studio">
+        <item>Wire up stages, rules, and token caps right here.</item>
+    </string-array>
+    <string-array name="ghost_say_runs">
+        <item>Watching every subagent pass through its gate.</item>
+    </string-array>
+    <string-array name="ghost_say_models">
+        <item>On-device mist or cloud lightning—your pick.</item>
+    </string-array>
+    <string-array name="ghost_say_settings">
+        <item>Dark screen, quiet ghost, tidy toggles.</item>
+    </string-array>
+    <string-array name="ghost_say_keyboard">
+        <item>Try :fix or :fr. I’ll only touch the words.</item>
+    </string-array>
+    <string-array name="ghost_say_circle">
+        <item>Draw a loop around anything and I’ll inspect it.</item>
+    </string-array>
+    <string-array name="ghost_say_arabic">
+        <item>I had to learn to float from right to left.</item>
+    </string-array>
+    <string-array name="ghost_say_read">
+        <item>I love this part. I’ll read along quietly.</item>
+        <item>Mind if I check the commas?</item>
+    </string-array>
+    <string-array name="ghost_say_working">
+        <item>One slice at a time. Fresh eyes each time.</item>
+    </string-array>
+    <string-array name="ghost_say_listening">
+        <item>Listening closely…</item>
+    </string-array>
+    <string-array name="ghost_say_about">
+        <item>Built cleanly as GhostAssist 1.0.0.</item>
+    </string-array>
+</resources>

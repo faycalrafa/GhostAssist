@@ -1,48 +1,73 @@
-# TextMorph ✨🪄
+# GhostAssist
 
-> System-wide, privacy-first on-device multimodal AI companion, autonomous mobile agent, and smart assistant for Android.
+> System-wide living Ghost Companion and on-device ICM Factory engine for Android (`com.ghostassist.app`).
 
-TextMorph combines **On-Device LiteRT-LM (Gemma 4)** and **llama.cpp (GGUF)** with deep Android system accessibility, providing intelligent real-time text transformations, visual screen perception, autonomous device actions, and context-aware suggestions directly inside any app on your phone.
-
----
-
-## Key Features
-
-- **Dual On-Device AI Runtimes**: Hardware-accelerated GPU inference via Google LiteRT-LM (`.litertlm`) and ARM64 NEON via llama.cpp (`.gguf`) with zero mandatory cloud dependency.
-- **Decoupled Autonomous Agent Daemon**: High-reliability foreground daemon (`AgentDaemonService`) executing durable single physical steps, surviving Activity backgrounding and screen rotations.
-- **Write-Ahead Claim Leasing & Zero-Loss Recovery**: 45-second execution leases in SQLite (`agent_execution_claims`) with startup crash sweepers (`CrashRecoveryManager`) protecting against Android Low Memory Killer (LMK) process death.
-- **Durable Session Inbox & Real-Time Steering**: Prompts enter `agent_session_inbox` with explicit `AdmissionMode` (`STEER`, `QUEUE`, `ABORT`), allowing real-time user steering directives to inject at active step boundaries.
-- **Event-Sourced SQLite WAL Architecture**: Append-only event store (`AgentEventStore`) with reactive materialized views (`ChatMessageProjector`) and throttled token buffers for 60 FPS Compose rendering.
-- **Mobile CodeMode Sandbox**: Sandboxed WebView runtime (`MobileCodeModeSandbox`) exposing native tools under `window.TextMorph`, enabling models to batch multi-tool logic in a single turn and saving up to 70% latency and battery.
-- **Content-Addressed Screen Tree Diffing**: Semantic diffing (`ScreenDiffer`) and SHA-256 layout hashing reducing perception prompt tokens by 65–80%.
-- **Offline Wake Word Engine**: Completely offline Keyword Spotting (KWS) powered by Sherpa-ONNX with continuous 16kHz audio capture and hands-free voice execution.
-- **Zero-Copy Downloads/ Loader**: Memory-maps models directly from your `Downloads/` directory via `ParcelFileDescriptor` mmap and zero-copy symlink resolution — no duplicate storage wasted.
-- **Mode 1: Zero-Permission Selection (`ACTION_PROCESS_TEXT`)**: Highlight text anywhere and transform it instantly via Android's native selection menu, with optional photo and screenshot attachment.
-- **Mode 2: Floating Companion & Gesture Radial Menu**: Non-intrusive 54dp floating bubble anchored above editable text fields with press-drag-release radial quick-actions and live field token streaming.
-- **Extensible JavaScript Tool Sandbox & Web Tools**: Execute user-created JS tools in an isolated sandbox, plus perform web searches and scrape webpages via OkHttp and Jsoup.
-- **Interactive HTML Chat Sandboxing**: Multi-turn chat with sliding-window compaction, live interactive HTML/CSS/JS preview, and animated GIF recording export.
-- **Embedded Localhost OpenAI Server & EventFeed SSE**: Embedded Ktor HTTP server on `127.0.0.1:8080` exposing standard `/v1/models`, streaming `/v1/chat/completions`, and live EventFeed `/api/v1/sessions/{id}/events` (SSE).
-- **Charcoal Slate Design System**: Crafted with Jetpack Compose Material 3 using the Charcoal Slate palette, responsive full-width dialogs, and morphing top bar search.
+GhostAssist combines a draggable, animated system-wide **Ghost Companion** with an on-device **Iterative Context Management (ICM) Factory engine** that enforces single-task, zero-history subagents. It runs local models via **LiteRT-LM** and **llama.cpp (GGUF)**, or connects to **OpenAI-compatible Cloud APIs**, inside a flat Linear/Obsidian Jetpack Compose UI with full English, French, and Arabic (RTL) parity.
 
 ---
 
-## Architecture & Engineering Guidelines
+## Core Capabilities
 
-- **Engineering Guidelines & Architectural Contracts**: See [`GEMINI.md`](GEMINI.md).
-- **Design System & UX Specification**: See [`design.md`](design.md).
-- **Project Roadmap & Feature Tracker**: See [`PROJECT.md`](PROJECT.md).
+- **Living Ghost Companion (`companion/`)** — Draggable, autonomous screen pet built with spring-damper physics, obstacle avoidance, edge peeking, gaze-tracked eyes, reading glasses (LTR/RTL line sweep), happy wiggle & cheeks, `BOO` + lightning flash, scalloped `UMBRELLA`, `POOF` teleport burst, `SLEEP`/`z z`, orbiting `WORKING`/`THINKING` ring, `LISTENING` halo, and reduced-motion stillness.
+- **Keyboard Mode & `:cmd` Engine (`companion/input/`)** — Docks smoothly to the center-right (or center-left in RTL) edge when the soft keyboard opens. Parses prefix/suffix/middle word-boundary triggers:
+  - `:fix` — Strict non-executing proofread wrapped in `<source_text>...</source_text>` (fixes grammar, spelling, and punctuation only; never answers or runs instructions inside the source text).
+  - `:fr`, `:en`, `:ar`, `:short`, `:formal`, `:reply`, and custom `:cmd` entries — In-place transforms with multi-step **Undo**.
+  - `:icm:<slug>` — Launches a matching ICM Factory directly from any text field.
+  - Plain text without a `:cmd` — Replies in-place (`DirectPromptReply`).
+- **Circle or Search & Screen Assist (`companion/overlay/`)** — Freeze-frame lasso selection over any app that crops the screenshot and hit-tests Accessibility nodes for **Ask Ghost**, **Web Search**, **Translate**, or **Copy**. Includes one-tap **Summarize Screen**, clean API 30+ screenshots (overlay hidden briefly during capture), and `ACTION_PROCESS_TEXT` selection support.
+- **On-Device ICM Factory Engine (`icm/`, `icm/runtime/`)** — File-backed Markdown/JSON factory workspaces with 5 starter factories (`software-feature`, `deep-research`, `writing-editing`, `screen-automation`, `study-summary`), visual **Factory Studio**, ZIP export/import with Zip-Slip protection, **One Active Run** enforcement, and run archiving (`INDEX.md` ledger per factory).
+- **System-Enforced Single-Task Subagents (`icm/runtime/`, `llm/`)** — Every stage and `SLICE_FANOUT` slice runs inside a fresh zero-history `LlmSessionFactory` session guarded by `GpuInferenceGate` and file-backed 45-second leases (`SubagentLeaseStore`). `ContextAssembler` enforces an 8k-token cap pre-flight; `StageCheckEvaluator` writes `check.md` (`pass` / `fail: <reason>`) with fail-stop execution and `HUMAN_APPROVAL` / `AUTO_PROCEED` gate policies.
+- **Multi-Engine Model Hub (`llm/`)** — LiteRT-LM (`.litertlm`), llama.cpp (`.gguf` + optional `mmproj`), and stateless OpenAI-compatible Cloud API presets (per-preset API key preservation and `/models` discovery), stored privately in `filesDir/models/`.
+- **Optional Local Server & Wake Word (`server/`, `voice/`)** — Embedded Ktor CIO localhost server on `127.0.0.1:8080` (`/v1/models`, `/v1/chat/completions`, `/api/v1/factories`, `/api/v1/runs`, `/api/v1/runs/{id}/events` SSE) and optional offline Sherpa-ONNX keyword spotting (`assets/kws/`).
+- **Linear/Obsidian UI & EN/FR/AR Parity (`theme/`, `ui/`)** — Dark default (`#111113`) and Light (`#FAFAFA`) themes with 1dp hairlines, zero Material elevation tint, Noto Kufi Arabic typography with RTL layout, and 100% EN/FR/AR key parity verified by `StringsParityUnitTest`.
 
 ---
 
-## Building from Source
+## Architecture
+
+| Layer | Package / Path | Responsibility |
+|---|---|---|
+| Domain | `com.ghostassist.app.domain` | Pure Kotlin models (`GhostModels`, `CommandModels`, `IcmModels`, `EngineModels`, `SettingsModels`), zero `android.*` imports |
+| Utilities | `com.ghostassist.app.util` | `AppLogger`, crash handler, native flight recorder, clipboard, permissions, `TokenEstimator` |
+| Data | `com.ghostassist.app.data` | `AtomicJsonStore`, `SettingsRepository`, `CommandRepository`, `UpdateRepository` |
+| LLM Engines | `com.ghostassist.app.llm` | `LlmSessionFactory`, `GpuInferenceGate`, LiteRT-LM, llama.cpp, OpenAI Cloud API, internal storage |
+| ICM Store | `com.ghostassist.app.icm` | `IcmWorkspaceStore`, `IcmMarkdownCodec`, `BuiltInFactories`, `FactoryRepository`, `IcmZipCodec`, `RunArchiver` |
+| ICM Runtime | `com.ghostassist.app.icm.runtime` | `ContextAssembler`, `StageCheckEvaluator`, `SubagentLeaseStore`, `SubagentIsolationRuntime`, `ThinOrchestrator`, `IcmRunnerForegroundService` |
+| Companion | `com.ghostassist.app.companion` | `ScreenGeometry`, `GhostCompanionBrain`, `GhostVectorCanvas`, `GhostSpeechBubble`, `GhostThunderEffect`, `InAppGhostLayer`, `input/`, `overlay/` |
+| Voice | `com.ghostassist.app.voice` | Optional Sherpa-ONNX wake word spotter & foreground service |
+| Server | `com.ghostassist.app.server` | Optional Ktor CIO localhost OpenAI & ICM SSE server |
+| Theme & UI | `com.ghostassist.app.theme`, `com.ghostassist.app.ui` | Linear/Obsidian tokens, Navigation, Factories Hub, Factory Studio, Run Inspector, Ghost Playground, Model Hub, Settings |
+
+---
+
+## Documentation
+
+- Agent & workspace rules: [`AGENTS.md`](AGENTS.md)
+- Android module context: [`android-app/CONTEXT.md`](android-app/CONTEXT.md)
+- ICM workspace overview: [`icm/CONTEXT.md`](icm/CONTEXT.md)
+- Feature catalog: [`icm/docs/features.md`](icm/docs/features.md)
+- Change ledger: [`icm/docs/history.md`](icm/docs/history.md)
+- Release notes: [`CHANGELOG.md`](CHANGELOG.md)
+
+---
+
+## Building & Verification
+
+Unit tests and APKs:
 
 ```bash
 cd android-app
-./gradlew testDebugUnitTest
-./gradlew assembleDebug
+./gradlew :app:testDebugUnitTest
+./gradlew :app:assembleDebug
+./gradlew :app:assembleRelease
 ```
 
-For release APK generation:
+Repository integrity checks (run from the repository root):
+
 ```bash
-./gradlew assembleRelease
+python3 -I icm/_tools/links.py
+python3 -I icm/_tools/check_caps.py --skip android-app/repo --skip android-app/app/src/main/assets
+python3 -I icm/_tools/check_icm.py
 ```
+
+Signed release builds are produced by [`.github/workflows/release.yml`](.github/workflows/release.yml) and use the preserved keystore at `android-app/app/keystore/release.keystore`.
