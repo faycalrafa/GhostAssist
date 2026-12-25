@@ -51,16 +51,19 @@ jobs:
           set -euo pipefail
           KEYSTORE="android-app/app/keystore/release.keystore"
           APK="android-app/app/build/outputs/apk/release/app-release.apk"
-          EXPECTED=$(keytool -list -v -keystore "$KEYSTORE" -storepass novelarrow -alias novelarrow \
-            | awk '/SHA256:/ {gsub(/:/, "", $2); print tolower($2); exit}')
+          KS_OUT=$(keytool -list -v -keystore "$KEYSTORE" -storepass novelarrow -alias novelarrow 2>&1)
           APKSIGNER=$(find "${ANDROID_SDK_ROOT:-${ANDROID_HOME:-/usr/local/lib/android/sdk}}/build-tools" -name apksigner 2>/dev/null | sort -V | tail -n1 || true)
           if [ -n "$APKSIGNER" ] && [ -x "$APKSIGNER" ]; then
-            ACTUAL=$("$APKSIGNER" verify --print-certs "$APK" \
-              | awk '/Signer #1 certificate SHA-256 digest:/ {gsub(/:/, "", $NF); print tolower($NF); exit}')
+            echo "Using apksigner: $APKSIGNER"
+            APK_OUT=$("$APKSIGNER" verify --print-certs "$APK" 2>&1)
           else
-            ACTUAL=$(keytool -printcert -jarfile "$APK" \
-              | awk '/SHA256:/ {gsub(/:/, "", $2); print tolower($2); exit}')
+            echo "apksigner not found; falling back to keytool -printcert"
+            APK_OUT=$(keytool -printcert -jarfile "$APK" 2>&1)
           fi
+          echo "=== APK Certificate Info ==="
+          echo "$APK_OUT"
+          EXPECTED=$(echo "$KS_OUT" | python3 -c "import re,sys; t=sys.stdin.read(); m=re.search(r'SHA[-]?256\s*(?:digest)?\s*:\s*([0-9a-fA-F:]{64,95})', t, re.I); print(m.group(1).replace(':','').lower() if m else '')")
+          ACTUAL=$(echo "$APK_OUT" | python3 -c "import re,sys; t=sys.stdin.read(); m=re.search(r'SHA[-]?256\s*(?:digest)?\s*:\s*([0-9a-fA-F:]{64,95})', t, re.I); print(m.group(1).replace(':','').lower() if m else '')")
           echo "Expected keystore SHA-256: $EXPECTED"
           echo "Actual APK SHA-256:        $ACTUAL"
           if [ -z "$EXPECTED" ] || [ -z "$ACTUAL" ] || [ "$EXPECTED" != "$ACTUAL" ]; then
